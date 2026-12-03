@@ -582,6 +582,7 @@
 
               <div id="status-ocr-msg" style="font-size:11px;font-weight:700;color:var(--pv-cyan);margin-bottom:8px;"></div>
 
+              <div style="font-size:10.5px;color:var(--txt-muted);margin-bottom:7px;">Confira a miniatura recortada no canto de cada campo — se a imagem do AnyDesk estiver borrada ou com zoom diferente, digite o valor exato direto na caixa:</div>
               <div class="audit-inputs-grid">
                 <div class="audit-field"><div class="audit-lbl-row"><label>AP1 Vazão Vinho (m³/h)</label><img id="th-ap1_vazao_vinho" class="crop-thumb"></div><input type="number" step="0.1" id="aud-q1" value="97.41" onchange="rodarAuditoriaManual()"></div>
                 <div class="audit-field"><div class="audit-lbl-row"><label>AP1 Press. Col A (mca)</label><img id="th-ap1_p_vap_a" class="crop-thumb"></div><input type="number" step="0.01" id="aud-pa1" value="5.98" onchange="rodarAuditoriaManual()"></div>
@@ -925,6 +926,7 @@ function reconhecerCaixaCanvas(imgEl, sx0, sy0, sw0, sh0, roiCfg) {
   sorted.sort((a, b) => a - b);
   const loV = sorted[Math.floor(0.05 * sorted.length)];
   const hiV = sorted[Math.floor(0.90 * sorted.length)];
+  if (hiV - loV < 12) return { value: null, rawStr: "--", conf: 0 };
   const thr = loV + 0.48 * (hiV - loV);
 
   const colSum = new Int32Array(wUse);
@@ -934,7 +936,8 @@ function reconhecerCaixaCanvas(imgEl, sx0, sy0, sw0, sh0, roiCfg) {
     colSum[x] = cnt;
   }
 
-  const digitos = [];
+  // Detecta componentes de dígitos e eventuais pontos/vírgulas decimais
+  const comps = [];
   let st = null;
   for (let x = 0; x < wUse; x++) {
     const inC = colSum[x] >= 2;
@@ -942,7 +945,7 @@ function reconhecerCaixaCanvas(imgEl, sx0, sy0, sw0, sh0, roiCfg) {
     if (st !== null && (!inC || x === wUse - 1)) {
       const ed = (inC && x === wUse - 1) ? x + 1 : x;
       const wg = ed - st;
-      if (wg >= 3) {
+      if (wg >= 2) {
         let yMin = hUse, yMax = -1;
         for (let y = 0; y < hUse; y++) {
           for (let xx = st; xx < ed; xx++) {
@@ -952,43 +955,97 @@ function reconhecerCaixaCanvas(imgEl, sx0, sy0, sw0, sh0, roiCfg) {
             }
           }
         }
-        if (yMax - yMin + 1 >= 15) {
-          const nSplit = wg >= 23 ? 2 : 1;
-          for (let k = 0; k < nSplit; k++) {
-            const s0 = st + Math.floor((k * wg) / nSplit);
-            const s1 = st + Math.floor(((k + 1) * wg) / nSplit);
-            const vec = new Float32Array(160);
-            let norm2 = 0;
-            for (let ty = 0; ty < 16; ty++) {
-              const sy = yMin + ((ty + 0.5) * (yMax - yMin + 1)) / 16 - 0.5;
-              const y0 = Math.max(yMin, Math.min(yMax, Math.round(sy)));
-              for (let tx = 0; tx < 10; tx++) {
-                const sx = s0 + ((tx + 0.5) * Math.max(1, s1 - s0)) / 10 - 0.5;
-                const x0 = Math.max(s0, Math.min(s1 - 1, Math.round(sx)));
-                const vBit = g[y0 * wUse + x0] < thr ? 1.0 : 0.0;
-                vec[ty * 10 + tx] = vBit;
-                norm2 += vBit * vBit;
-              }
-            }
-            const invN = 1.0 / (Math.sqrt(norm2) + 1e-8);
-            let bestD = "0", bestScore = -1;
-            for (let p = 0; p < PROTO_DIGITOS.length; p++) {
-              const proto = PROTO_DIGITOS[p][1];
-              let dot = 0;
-              for (let m = 0; m < 160; m++) dot += (vec[m] * invN) * proto[m];
-              if (dot > bestScore) { bestScore = dot; bestD = PROTO_DIGITOS[p][0]; }
-            }
-            digitos.push(bestD);
-          }
-        }
+        comps.push({ st, ed, wg, yMin, yMax, hComp: yMax - yMin + 1 });
       }
       st = null;
     }
   }
 
-  if (digitos.length === 0) return null;
-  const val = parseInt(digitos.join(""), 10) / Math.pow(10, dec);
-  return (val >= lo && val <= hi) ? val : null;
+  const digitComps = comps.filter(c => c.wg >= 3 && c.hComp >= 14);
+  if (digitComps.length === 0) return { value: null, rawStr: "sem dígito", conf: 0 };
+
+  // Verifica se existe ponto/vírgula decimal na parte inferior entre componentes de dígitos
+  const dotComps = comps.filter(c => c.hComp >= 2 && c.hComp <= 11 && c.yMin >= hUse * 0.55);
+  let dotAfterDigitIdx = -1;
+  for (let dIdx = 0; dIdx < digitComps.length - 1; dIdx++) {
+    const cA = digitComps[dIdx], cB = digitComps[dIdx + 1];
+    const hasDot = dotComps.some(dt => {
+      const mid = 0.5 * (dt.st + dt.ed);
+      return mid > cA.ed - 1 && mid < cB.st + 1;
+    });
+    if (hasDot) dotAfterDigitIdx = dIdx;
+  }
+
+  // Estima largura típica de um único dígito para evitar divisão indevida de dígitos largos (ex.: '0', '4', '8')
+  const singleWidths = digitComps.filter(c => c.wg <= 21).map(c => c.wg);
+  const medW = singleWidths.length ? singleWidths.sort((a,b)=>a-b)[Math.floor(singleWidths.length/2)] : 14;
+
+  const itens = []; // { d, score, afterIdx }
+  digitComps.forEach((c, idx) => {
+    const shouldSplit = (c.wg >= Math.max(25, medW * 1.85));
+    const nSplit = shouldSplit ? 2 : 1;
+    for (let k = 0; k < nSplit; k++) {
+      const s0 = c.st + Math.floor((k * c.wg) / nSplit);
+      const s1 = c.st + Math.floor(((k + 1) * c.wg) / nSplit);
+      const vec = new Float32Array(160);
+      let norm2 = 0;
+      for (let ty = 0; ty < 16; ty++) {
+        const sy = c.yMin + ((ty + 0.5) * c.hComp) / 16 - 0.5;
+        const y0 = Math.max(c.yMin, Math.min(c.yMax, Math.round(sy)));
+        for (let tx = 0; tx < 10; tx++) {
+          const sx = s0 + ((tx + 0.5) * Math.max(1, s1 - s0)) / 10 - 0.5;
+          const x0 = Math.max(s0, Math.min(s1 - 1, Math.round(sx)));
+          const vBit = g[y0 * wUse + x0] < thr ? 1.0 : 0.0;
+          vec[ty * 10 + tx] = vBit;
+          norm2 += vBit * vBit;
+        }
+      }
+      const invN = 1.0 / (Math.sqrt(norm2) + 1e-8);
+      let bestD = "0", bestScore = -1;
+      for (let p = 0; p < PROTO_DIGITOS.length; p++) {
+        const proto = PROTO_DIGITOS[p][1];
+        let dot = 0;
+        for (let m = 0; m < 160; m++) dot += (vec[m] * invN) * proto[m];
+        if (dot > bestScore) { bestScore = dot; bestD = PROTO_DIGITOS[p][0]; }
+      }
+      itens.push({ d: bestD, score: bestScore, isLastSub: (k === nSplit - 1) });
+    }
+    if (dotAfterDigitIdx === idx && itens.length > 0) {
+      itens[itens.length - 1].hasDotAfter = true;
+    }
+  });
+
+  const digStr = itens.map(x => x.d).join("");
+  const avgConf = itens.reduce((acc, x) => acc + x.score, 0) / itens.length;
+
+  // Determina casas decimais: usa o ponto detectado se houver; caso contrário, usa 'dec' padrão do indicador
+  let sepIdx = -1;
+  for (let i = 0; i < itens.length - 1; i++) {
+    if (itens[i].hasDotAfter) { sepIdx = i + 1; break; }
+  }
+  const actualDec = sepIdx > 0 ? (itens.length - sepIdx) : dec;
+
+  let formattedStr = digStr;
+  if (actualDec > 0 && digStr.length > actualDec) {
+    formattedStr = digStr.slice(0, digStr.length - actualDec) + "." + digStr.slice(digStr.length - actualDec);
+  } else if (actualDec > 0 && digStr.length <= actualDec) {
+    formattedStr = "0." + digStr.padStart(actualDec, "0");
+  }
+
+  let val = parseFloat(formattedStr);
+  // Se o ponto foi detectado mas o valor saiu muito fora da faixa (ex.: 119.07 vs 78.96), tenta escala padrão 'dec'
+  if (isNaN(val) || val < lo || val > hi) {
+    const fbStr = (dec > 0 && digStr.length > dec)
+      ? (digStr.slice(0, digStr.length - dec) + "." + digStr.slice(digStr.length - dec))
+      : digStr;
+    const fbVal = parseFloat(fbStr);
+    if (!isNaN(fbVal) && fbVal >= lo && fbVal <= hi) {
+      return { value: fbVal, rawStr: fbStr, conf: avgConf };
+    }
+    return { value: null, rawStr: `${formattedStr} (fora da faixa ${lo}–${hi})`, conf: avgConf };
+  }
+
+  return { value: val, rawStr: formattedStr, conf: avgConf };
 }
 
 function processarPrintOffline(input) {
@@ -1026,10 +1083,17 @@ function processarPrintOffline(input) {
       const sh0 = (yMax - yMin > img.height * 0.4) ? (yMax - yMin) : img.height;
 
       const lidos = {};
+      const alertasRoi = [];
       let cont = 0;
       for (const roiCfg of ROIS_TELA) {
-        const val = reconhecerCaixaCanvas(img, sx0, sy0, sw0, sh0, roiCfg);
-        if (val !== null) { lidos[roiCfg[0]] = val; cont++; }
+        const res = reconhecerCaixaCanvas(img, sx0, sy0, sw0, sh0, roiCfg);
+        if (res && res.value !== null) {
+          lidos[roiCfg[0]] = res.value;
+          cont++;
+          if (res.conf < 0.72) alertasRoi.push(`${roiCfg[0]} (${res.rawStr}, conf=${Math.round(res.conf*100)}%)`);
+        } else if (res && res.rawStr && res.rawStr !== "--") {
+          alertasRoi.push(`${roiCfg[0]}: ${res.rawStr}`);
+        }
       }
 
       if (lidos.p_vap_servido !== undefined) syncIn("vserv", lidos.p_vap_servido);
@@ -1044,7 +1108,7 @@ function processarPrintOffline(input) {
         if (lidos[k] !== undefined) document.getElementById(idEl).value = lidos[k];
       }
 
-      msg.textContent = `✅ Leitura Offline concluída (${cont} indicadores extraídos com miniatura visual de conferência)!`;
+      msg.textContent = alertasRoi.length ? `⚠️ Leitura Offline (${cont} extraídos) — confira miniaturas/baixa confiança: ${alertasRoi.join(" | ")}` : `✅ Leitura Offline concluída (${cont} indicadores extraídos — confira as miniaturas ao lado de cada campo)!`;
       rodarAuditoriaManual();
     };
     img.src = ev.target.result;
