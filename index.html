@@ -48,10 +48,19 @@
     background: linear-gradient(180deg, rgba(24, 37, 60, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-steel);
-    padding: 8px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px calc(12px + env(safe-area-inset-left));
+    padding-right: calc(12px + env(safe-area-inset-right));
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     position: sticky; top: 0; z-index: 40;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.38);
+  }
+  @media (max-width: 520px) {
+    .brand-logo { height: 28px; }
+    .brand-name { font-size: 13px; }
+    .brand-tag { font-size: 8px; padding: 1px 4px; }
+    .brand-sub { display: none; }
+    .live-pill { padding: 2px 6px; font-size: 9px; }
+    .clock-readout { font-size: 9px; }
   }
   .brand-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .brand-logo {
@@ -109,7 +118,7 @@
 
   .main-content {
     flex: 1; width: 100%; max-width: 1320px; margin: 0 auto;
-    padding: 12px 12px calc(126px + env(safe-area-inset-bottom));
+    padding: 12px 12px calc(148px + env(safe-area-inset-bottom));
   }
 
   .tab-view { display: none; animation: fadeIn 0.18s ease; }
@@ -309,8 +318,8 @@
   /* Redimensionamento Horizontal (Landscape) e Telas Largas */
   @media (orientation: landscape) and (max-height: 580px), (min-width: 840px) {
     .nav-bar {
-      position: sticky; top: 53px; bottom: auto; left: 0; right: auto;
-      width: 86px; height: calc(100dvh - 53px);
+      position: sticky; top: calc(53px + env(safe-area-inset-top)); bottom: auto; left: 0; right: auto;
+      width: 86px; height: calc(100dvh - 53px - env(safe-area-inset-top));
       display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
       padding: 10px 6px; border-top: none; border-right: 1px solid var(--border-steel);
       box-shadow: none; flex-shrink: 0;
