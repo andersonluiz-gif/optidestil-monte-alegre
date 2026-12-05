@@ -1353,15 +1353,14 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — 3 TELAS EM TELA CHEIA (AUTO 30S: FERMENTAÇÃO | DESTILAÇÃO | VAZÃO & PRESSÃO COLUNA A) -->
-<section id="optidestil-process-screens" class="od-fs-stage" aria-label="Painel Operacional OptiDestil">
+<!-- OPTIDESTIL — MONITOR 40"+ (3 TELAS EM GIRO 30S + SEM BARRA INFERIOR POLUÍDA) -->
+<section id="optidestil-process-screens" class="od-tv-stage" aria-label="Monitor OptiDestil 40+">
   <style>
-    .od-fs-stage {
-      --bg-0: #070b12;
-      --bg-1: #0e1522;
-      --bg-2: #141e30;
-      --bd: #24334a;
-      --bd-hi: #38bdf8;
+    .od-tv-stage {
+      --bg-0: #060a11;
+      --bg-1: #0d1420;
+      --bg-2: #131d2e;
+      --line: #233249;
       --txt: #f8fafc;
       --mut: #94a3b8;
       --cyan: #38bdf8;
@@ -1375,382 +1374,376 @@ if ('serviceWorker' in navigator) {
 
       box-sizing: border-box;
       width: 100%;
-      min-height: calc(100vh - 24px);
-      margin: 12px 0 0 0;
-      padding: 16px 16px 76px 16px;
-      background: radial-gradient(circle at top right, #111c2e 0%, var(--bg-0) 65%);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
+      min-height: calc(100vh - 20px);
+      margin: 10px 0 0 0;
+      padding: 18px 20px 24px 20px;
+      background: radial-gradient(circle at top right, #121e33 0%, var(--bg-0) 68%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
       color: var(--txt);
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .od-fs-stage:fullscreen,
-    .od-fs-stage:-webkit-full-screen {
+    .od-tv-stage:fullscreen,
+    .od-tv-stage:-webkit-full-screen {
       width: 100vw;
       height: 100vh;
       min-height: 100vh;
       margin: 0;
       border-radius: 0;
-      padding: 20px 24px 28px 24px;
+      padding: 24px 28px;
       overflow-y: auto;
     }
 
-    .od-fs-stage *,
-    .od-fs-stage *::before,
-    .od-fs-stage *::after {
+    .od-tv-stage *,
+    .od-tv-stage *::before,
+    .od-tv-stage *::after {
       box-sizing: border-box;
     }
 
-    .od-top-bar {
+    .od-tv-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       background: var(--bg-1);
-      border: 1px solid var(--bd);
-      border-radius: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
     }
 
-    .od-screen-tabs {
+    .od-tv-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .od-stab {
+    .od-tv-tab {
       appearance: none;
       background: #090e17;
       color: var(--mut);
-      border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 12px;
-      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .od-stab.active {
+    .od-tv-tab.active {
       background: #0284c7;
       color: #ffffff;
       border-color: var(--cyan);
     }
 
-    .od-top-actions {
+    .od-tv-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--mut);
     }
 
-    .od-pill {
+    .od-tv-pill {
       background: #090e17;
-      border: 1px solid var(--bd);
+      border: 1px solid var(--line);
       color: #cbd5e1;
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 5px 12px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .od-act-btn {
+    .od-tv-btn {
       appearance: none;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #e0f2fe;
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11px;
+      padding: 5px 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .od-act-btn.paused {
+    .od-tv-btn.paused {
       background: rgba(148, 163, 184, 0.12);
-      border-color: var(--bd);
+      border-color: var(--line);
       color: var(--mut);
     }
 
-    .od-banner {
+    .od-tv-banner {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       border-radius: 10px;
-      border: 1px solid var(--bd);
+      border: 1px solid var(--line);
       background: var(--bg-1);
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.4;
     }
 
-    .od-banner.st-crit {
+    .od-tv-banner.st-crit {
       border-color: var(--crit);
       background: var(--crit-bg);
       color: #fecaca;
     }
 
-    .od-banner.st-warn {
+    .od-tv-banner.st-warn {
       border-color: var(--warn);
       background: var(--warn-bg);
       color: #fed7aa;
     }
 
-    .od-banner.st-ok {
+    .od-tv-banner.st-ok {
       border-color: var(--ok);
       background: var(--ok-bg);
       color: #dcfce7;
     }
 
-    .od-dot {
-      width: 10px;
-      height: 10px;
+    .od-tv-dot {
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       margin-top: 4px;
       flex-shrink: 0;
       background: var(--cyan);
     }
 
-    .od-banner.st-crit .od-dot { background: var(--crit); }
-    .od-banner.st-warn .od-dot { background: var(--warn); }
-    .od-banner.st-ok .od-dot { background: var(--ok); }
+    .od-tv-banner.st-crit .od-tv-dot { background: var(--crit); }
+    .od-tv-banner.st-warn .od-tv-dot { background: var(--warn); }
+    .od-tv-banner.st-ok .od-tv-dot { background: var(--ok); }
 
-    .od-grid-3 {
+    .od-tv-grid3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
 
-    .od-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 1024px) {
-      .od-grid-3 {
+    @media (max-width: 1080px) {
+      .od-tv-grid3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 680px) {
-      .od-grid-3,
-      .od-grid-2 {
+      .od-tv-grid3 {
         grid-template-columns: 1fr;
       }
     }
 
-    .od-card {
+    .od-tv-card {
       background: var(--bg-2);
-      border: 1px solid var(--bd);
+      border: 1px solid var(--line);
       border-top: 3px solid var(--cyan);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
-    .od-card.dest-card {
+    .od-tv-card.dest {
       border-top-color: var(--amber);
     }
 
-    .od-card.st-crit {
+    .od-tv-card.st-crit {
       border-color: rgba(239, 68, 68, 0.75);
       border-top: 3px solid var(--crit);
       background: rgba(239, 68, 68, 0.10);
     }
 
-    .od-card.st-warn {
+    .od-tv-card.st-warn {
       border-color: rgba(249, 115, 22, 0.75);
       border-top: 3px solid var(--warn);
       background: rgba(249, 115, 22, 0.10);
     }
 
-    .od-card.st-ok {
+    .od-tv-card.st-ok {
       border-color: rgba(34, 197, 94, 0.65);
       border-top: 3px solid var(--ok);
       background: rgba(34, 197, 94, 0.08);
     }
 
-    .od-card-top {
+    .od-tv-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .od-card-title {
-      font-size: 12px;
+    .od-tv-card-title {
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
 
-    .od-badge {
+    .od-tv-badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
       background: rgba(148, 163, 184, 0.16);
-      color: #f1f5f9;
+      color: #f8fafc;
       white-space: nowrap;
     }
 
-    .od-card.st-crit .od-badge { background: var(--crit-bg); color: #fca5a5; }
-    .od-card.st-warn .od-badge { background: var(--warn-bg); color: #fdba74; }
-    .od-card.st-ok .od-badge { background: var(--ok-bg); color: #86efac; }
+    .od-tv-card.st-crit .od-tv-badge { background: var(--crit-bg); color: #fca5a5; }
+    .od-tv-card.st-warn .od-tv-badge { background: var(--warn-bg); color: #fdba74; }
+    .od-tv-card.st-ok .od-tv-badge { background: var(--ok-bg); color: #86efac; }
 
-    .od-param-list {
+    .od-tv-rows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 10px;
-      padding: 8px 0;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      gap: 8px 12px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
       font-variant-numeric: tabular-nums;
     }
 
-    .od-param-item {
+    .od-tv-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 6px;
-      font-size: 12px;
+      font-size: 13px;
       min-width: 0;
     }
 
-    .od-param-item span {
+    .od-tv-row span {
       color: var(--mut);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .od-param-item strong {
+    .od-tv-row strong {
       color: var(--txt);
       font-weight: 700;
       white-space: nowrap;
     }
 
-    .od-card-foot {
+    .od-tv-foot {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 12px;
+      gap: 10px;
+      font-size: 13px;
       font-variant-numeric: tabular-nums;
     }
 
-    .od-card-foot small {
+    .od-tv-foot small {
       display: block;
       font-size: 10px;
       text-transform: uppercase;
       color: var(--mut);
     }
 
-    .od-card-foot strong {
-      font-size: 13px;
+    .od-tv-foot strong {
+      font-size: 14px;
       color: var(--txt);
     }
 
-    .od-obs-note {
+    .od-tv-obs {
       font-size: 12px;
       line-height: 1.35;
       color: #e2e8f0;
       margin: 0;
     }
 
-    /* Estilos da 3ª tela: Setpoints Principais & Qualidade Prevista (2º print) */
-    .od-sp-panel {
+    /* 3ª Tela: Setpoints Principais & Qualidade Prevista (2º print em grade limpa) */
+    .od-sp-wrap {
       background: var(--bg-1);
-      border: 1px solid var(--bd);
+      border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .od-sp-header {
+    .od-sp-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 13px;
+      gap: 12px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
 
-    .od-sp-status-ok {
+    .od-sp-ok {
       color: #4ade80;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .od-meter-box {
+    .od-sp-box {
       background: var(--bg-2);
-      border: 1px solid var(--bd);
+      border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .od-meter-top {
+    .od-sp-box-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #cbd5e1;
       text-transform: uppercase;
     }
 
-    .od-tag-pill {
+    .od-sp-tag {
       background: rgba(148, 163, 184, 0.16);
-      border: 1px solid var(--bd);
-      color: #e2e8f0;
+      border: 1px solid var(--line);
+      color: #f8fafc;
       border-radius: 6px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 11px;
     }
 
-    .od-meter-readout {
+    .od-sp-display {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
-      background: #090e17;
-      border: 1px solid #1f2d42;
+      gap: 12px;
+      background: #080d16;
+      border: 1px solid #1e2c42;
       border-radius: 8px;
       padding: 10px 14px;
       font-variant-numeric: tabular-nums;
     }
 
-    .od-meter-big {
-      font-size: 32px;
+    .od-sp-val {
+      font-size: 34px;
       font-weight: 800;
       color: var(--cyan);
+      line-height: 1.05;
     }
 
-    .od-bar-track {
+    .od-sp-bar {
       width: 100%;
       height: 6px;
       border-radius: 999px;
@@ -1758,148 +1751,160 @@ if ('serviceWorker' in navigator) {
       overflow: hidden;
     }
 
-    .od-bar-fill {
+    .od-sp-bar > i {
+      display: block;
       height: 100%;
-      border-radius: 999px;
       background: linear-gradient(90deg, #0284c7, #22c55e);
     }
 
-    .od-sp-subrow {
+    .od-sp-foot {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
+
+    .od-sp-grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .od-sp-grid2 {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 
-  <div class="od-top-bar">
-    <div class="od-screen-tabs">
-      <button type="button" id="od-t-ferm" class="od-stab active" onclick="odSetScreen(0)">
+  <div class="od-tv-head">
+    <div class="od-tv-tabs">
+      <button type="button" id="od-tab-0" class="od-tv-tab active" onclick="odGoScreen(0)">
         1. Fermentação (Lab)
       </button>
-      <button type="button" id="od-t-dest" class="od-stab" onclick="odSetScreen(1)">
+      <button type="button" id="od-tab-1" class="od-tv-tab" onclick="odGoScreen(1)">
         2. Destilação (Lab)
       </button>
-      <button type="button" id="od-t-sp" class="od-stab" onclick="odSetScreen(2)">
+      <button type="button" id="od-tab-2" class="od-tv-tab" onclick="odGoScreen(2)">
         3. Vazão Vinho &amp; Coluna A
       </button>
     </div>
 
-    <div class="od-top-actions">
-      <button type="button" id="od-rot-btn" class="od-act-btn" onclick="odToggleRotation()">
+    <div class="od-tv-meta">
+      <button type="button" id="od-btn-rot" class="od-tv-btn" onclick="odToggleRot30()">
         Giro 30s: ATIVO
       </button>
-      <button type="button" class="od-act-btn" onclick="odToggleFullscreen()">
+      <button type="button" class="od-tv-btn" onclick="odToggleFS()">
         Tela Cheia
       </button>
-      <span class="od-pill">Ciclo 2h: 07:00..05:00</span>
-      <span class="od-pill">Reset 07h00</span>
-      <span id="od-live-status">Sincronizando...</span>
+      <span class="od-tv-pill">Ciclo 2h: 07:00..05:00</span>
+      <span class="od-tv-pill">Reset 07h00</span>
+      <span id="od-sync-txt">Sincronizando...</span>
     </div>
   </div>
 
-  <!-- TELA 1: FERMENTAÇÃO COMPLETA (TODOS OS PARÂMETROS DO BOLETIM + EFICIÊNCIA 0,6475) -->
-  <div id="od-screen-0">
-    <div id="od-ef-alert" class="od-banner">
-      <span class="od-dot"></span>
-      <div id="od-ef-alert-text">Calculando Eficiência Estequiométrica (0,6475)...</div>
+  <!-- TELA 1: FERMENTAÇÃO COMPLETA -->
+  <div id="od-pnl-0">
+    <div id="od-ef-box" class="od-tv-banner">
+      <span class="od-tv-dot"></span>
+      <div id="od-ef-msg">Calculando Eficiência Estequiométrica (0,6475)...</div>
     </div>
-    <div id="od-ferm-cards" class="od-grid-3"></div>
+    <div id="od-ferm-list" class="od-tv-grid3"></div>
   </div>
 
-  <!-- TELA 2: DESTILAÇÃO COMPLETA (ANIDRO, HIDRATADO E VINHAÇA + CALIBRAÇÃO POR °GL) -->
-  <div id="od-screen-1" style="display:none;">
-    <div id="od-dest-alert" class="od-banner">
-      <span class="od-dot"></span>
-      <div id="od-dest-alert-text">Sincronizando Destilação com o °GL do processo...</div>
+  <!-- TELA 2: DESTILAÇÃO COMPLETA -->
+  <div id="od-pnl-1" style="display:none;">
+    <div id="od-dest-box" class="od-tv-banner">
+      <span class="od-tv-dot"></span>
+      <div id="od-dest-msg">Sincronizando Destilação com o °GL do processo...</div>
     </div>
-    <div id="od-dest-cards" class="od-grid-3"></div>
+    <div id="od-dest-list" class="od-tv-grid3"></div>
   </div>
 
-  <!-- TELA 3: VAZÃO DE VINHO & PRESSÃO NAS COLUNAS A (AP1 E AP2 + CORIOLIS) -->
-  <div id="od-screen-2" style="display:none;">
-    <div class="od-sp-panel">
-      <div class="od-sp-header">
+  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A -->
+  <div id="od-pnl-2" style="display:none;">
+    <div class="od-sp-wrap">
+      <div class="od-sp-top">
         <span>| Setpoints Principais &amp; Qualidade Prevista</span>
-        <span class="od-sp-status-ok" id="od-sp-regime">NORMAL • Pressão Plena</span>
+        <span class="od-sp-ok">NORMAL • Pressão Plena</span>
       </div>
 
-      <div class="od-meter-box">
-        <div class="od-meter-top">
+      <div class="od-sp-box">
+        <div class="od-sp-box-head">
           <span>Medidor Coriolis • Qualidade Ótima Prevista</span>
-          <span class="od-tag-pill" id="od-gl-nominal-tag">VINHO NOMINAL</span>
+          <span class="od-sp-tag" id="od-tag-gl">VINHO NOMINAL</span>
         </div>
-        <div class="od-meter-readout">
-          <span class="od-meter-big" id="od-coriolis-inpm">100.000</span>
-          <span style="color:#94a3b8;font-size:13px;font-weight:700;">°INPM (Anidro)</span>
+        <div class="od-sp-display">
+          <span class="od-sp-val" id="od-val-coriolis">100.000</span>
+          <span style="color:#94a3b8;font-size:14px;font-weight:700;">°INPM (Anidro)</span>
         </div>
-        <div class="od-bar-track"><div class="od-bar-fill" style="width:88%;"></div></div>
-        <div class="od-sp-subrow">
-          <span style="color:#fb923c;" id="od-perda-vinhaca">Perda Vinhaça: 0.020%</span>
-          <span style="color:#4ade80;" id="od-carga-total">Carga Total: 10.94 m³/h EtOH</span>
+        <div class="od-sp-bar"><i style="width:90%;"></i></div>
+        <div class="od-sp-foot">
+          <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
+          <span style="color:#4ade80;" id="od-val-carga">Carga Total: 10.94 m³/h EtOH</span>
         </div>
       </div>
 
-      <div class="od-grid-2">
-        <div class="od-meter-box">
-          <div class="od-meter-top">
+      <div class="od-sp-grid2">
+        <div class="od-sp-box">
+          <div class="od-sp-box-head">
             <span>AP1 • Vazão Vinho</span>
-            <span class="od-tag-pill">TETO 96</span>
+            <span class="od-sp-tag">TETO 96</span>
           </div>
-          <div class="od-meter-readout">
-            <span class="od-meter-big" id="od-ap1-vazao">91.4</span>
-            <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+          <div class="od-sp-display">
+            <span class="od-sp-val" id="od-val-ap1-v">91.4</span>
+            <span style="color:#94a3b8;font-size:14px;font-weight:700;">m³/h</span>
           </div>
-          <div class="od-bar-track"><div class="od-bar-fill" style="width:76%;"></div></div>
-          <div class="od-sp-subrow">
+          <div class="od-sp-bar"><i style="width:78%;"></i></div>
+          <div class="od-sp-foot">
             <span style="color:#fb923c;">87.4 – 95.4</span>
-            <span style="color:#4ade80;" id="od-ap1-etoh">6.95 EtOH</span>
+            <span style="color:#4ade80;" id="od-val-ap1-e">6.95 EtOH</span>
           </div>
         </div>
 
-        <div class="od-meter-box">
-          <div class="od-meter-top">
+        <div class="od-sp-box">
+          <div class="od-sp-box-head">
             <span>AP2 • Vazão Vinho</span>
-            <span class="od-tag-pill">TETO 56</span>
+            <span class="od-sp-tag">TETO 56</span>
           </div>
-          <div class="od-meter-readout">
-            <span class="od-meter-big" id="od-ap2-vazao">52.6</span>
-            <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+          <div class="od-sp-display">
+            <span class="od-sp-val" id="od-val-ap2-v">52.6</span>
+            <span style="color:#94a3b8;font-size:14px;font-weight:700;">m³/h</span>
           </div>
-          <div class="od-bar-track"><div class="od-bar-fill" style="width:72%;"></div></div>
-          <div class="od-sp-subrow">
+          <div class="od-sp-bar"><i style="width:74%;"></i></div>
+          <div class="od-sp-foot">
             <span style="color:#fb923c;">50.6 – 54.6</span>
-            <span style="color:#4ade80;" id="od-ap2-etoh">4.00 EtOH</span>
+            <span style="color:#4ade80;" id="od-val-ap2-e">4.00 EtOH</span>
           </div>
         </div>
 
-        <div class="od-meter-box">
-          <div class="od-meter-top">
+        <div class="od-sp-box">
+          <div class="od-sp-box-head">
             <span>AP1 • Press. Coluna A</span>
-            <span class="od-tag-pill">AUTO</span>
+            <span class="od-sp-tag">AUTO</span>
           </div>
-          <div class="od-meter-readout">
-            <span class="od-meter-big" id="od-ap1-press">5.92</span>
-            <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+          <div class="od-sp-display">
+            <span class="od-sp-val" id="od-val-ap1-p">5.92</span>
+            <span style="color:#94a3b8;font-size:14px;font-weight:700;">mca</span>
           </div>
-          <div class="od-sp-subrow">
+          <div class="od-sp-foot">
             <span style="color:#fb923c;">5.80 – 6.05</span>
             <span style="color:#4ade80;">C-14 ≤ 73,8 °C</span>
           </div>
         </div>
 
-        <div class="od-meter-box">
-          <div class="od-meter-top">
+        <div class="od-sp-box">
+          <div class="od-sp-box-head">
             <span>AP2 • Press. Coluna A</span>
-            <span class="od-tag-pill">AUTO</span>
+            <span class="od-sp-tag">AUTO</span>
           </div>
-          <div class="od-meter-readout">
-            <span class="od-meter-big" id="od-ap2-press">3.05</span>
-            <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+          <div class="od-sp-display">
+            <span class="od-sp-val" id="od-val-ap2-p">3.05</span>
+            <span style="color:#94a3b8;font-size:14px;font-weight:700;">mca</span>
           </div>
-          <div class="od-sp-subrow">
+          <div class="od-sp-foot">
             <span style="color:#fb923c;">2.95 – 3.15</span>
             <span style="color:#4ade80;">A16 ≥ 101,2 °C</span>
           </div>
@@ -1913,13 +1918,26 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_fullscreen_3screens_v1";
+  const CACHE_KEY = "optidestil_tv_40plus_v1";
   const FATOR_EST = 0.6475;
-  const ROTATE_INTERVAL_MS = 30000; // 30 segundos entre telas
+  const GIRO_MS = 30000; // 30 segundos entre as 3 telas
 
-  let activeScreen = 0;
-  let rotateOn = true;
-  let timerId = null;
+  let idxTela = 0;
+  let giroAtivo = true;
+  let giroTimer = null;
+
+  // Oculta barra inferior fixa de avisos que polui a tela exposta
+  function limparBarrasInferiores() {
+    document.querySelectorAll("div, section, footer, aside").forEach((el) => {
+      if (el.closest("#optidestil-process-screens")) return;
+      const txt = (el.innerText || "").trim();
+      const cs = getComputedStyle(el);
+      const isBottom = cs.position === "fixed" || cs.position === "sticky";
+      if (isBottom && (txt.includes("VAZÃO ALTA") || txt.includes("Ação(ões)"))) {
+        el.style.display = "none";
+      }
+    });
+  }
 
   function diaOp07h(now = new Date()) {
     const d = new Date(now);
@@ -1942,12 +1960,12 @@ if ('serviceWorker' in navigator) {
     return n.toFixed(dec).replace(".", ",");
   }
 
-  function semaforoEficiencia(ef) {
+  function avaliarEf(ef) {
     const n = toNum(ef);
     if (n === null) {
       return {
         cls: "",
-        badge: "SEM LEITURA",
+        badge: "SEM DADO",
         msg: "Aguardando °GL do Vinho e ART do Mosto Alimentação para avaliar a Eficiência Estequiométrica (0,6475)."
       };
     }
@@ -1972,31 +1990,31 @@ if ('serviceWorker' in navigator) {
     };
   }
 
-  function buildFullCard({ title, badge, items = [], mediaDia, safra, toneClass = "", isDest = false, obs = "" }) {
-    const rowsHtml = items
+  function cardHTML({ title, badge, rows = [], mediaDia, safra, tone = "", isDest = false, obs = "" }) {
+    const rowsHtml = rows
       .map(
-        (it) => `
-          <div class="od-param-item">
-            <span title="${it.label}">${it.label}</span>
-            <strong>${it.val}</strong>
+        (r) => `
+          <div class="od-tv-row">
+            <span title="${r.k}">${r.k}</span>
+            <strong>${r.v}</strong>
           </div>
         `
       )
       .join("");
 
     return `
-      <article class="od-card ${isDest ? "dest-card" : ""} ${toneClass}">
+      <article class="od-tv-card ${isDest ? "dest" : ""} ${tone}">
         <div>
-          <div class="od-card-top">
-            <span class="od-card-title">${title}</span>
-            <span class="od-badge">${badge || ""}</span>
+          <div class="od-tv-card-top">
+            <span class="od-tv-card-title">${title}</span>
+            <span class="od-tv-badge">${badge || ""}</span>
           </div>
-          <div class="od-param-list" style="margin-top:10px;">
+          <div class="od-tv-rows" style="margin-top:10px;">
             ${rowsHtml}
           </div>
         </div>
-        ${obs ? `<p class="od-obs-note">${obs}</p>` : ""}
-        <div class="od-card-foot">
+        ${obs ? `<p class="od-tv-obs">${obs}</p>` : ""}
+        <div class="od-tv-foot">
           <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
           <div><small>Safra</small><strong>${safra || "--"}</strong></div>
         </div>
@@ -2004,13 +2022,13 @@ if ('serviceWorker' in navigator) {
     `;
   }
 
-  function renderAllScreens(payload) {
+  function renderAll(payload) {
     const comp = Array.isArray(payload?.comparativo) ? payload.comparativo : [];
     const f = payload?.fermentacao || {};
     const d = payload?.destilacao || {};
-    const m = (key) => comp.find((x) => x.chave === key) || {};
+    const m = (k) => comp.find((x) => x.chave === k) || {};
 
-    // Mosto Alimentação (todos os parâmetros do boletim)
+    // Mosto Alimentação
     const maBrix = m("mosto_alimentacao_brix_pct");
     const maPol = m("mosto_alimentacao_pol_pct");
     const maPur = m("mosto_alimentacao_pureza");
@@ -2067,86 +2085,86 @@ if ('serviceWorker' in navigator) {
         ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
         : null);
 
-    const efInfo = semaforoEficiencia(efMed ?? efUlt);
-    document.getElementById("od-ef-alert").className = `od-banner ${efInfo.cls}`;
-    document.getElementById("od-ef-alert-text").innerHTML =
+    const efInfo = avaliarEf(efMed ?? efUlt);
+    document.getElementById("od-ef-box").className = `od-tv-banner ${efInfo.cls}`;
+    document.getElementById("od-ef-msg").innerHTML =
       `<strong>Eficiência Estequiométrica (0,6475) — ${efInfo.badge}:</strong> ${efInfo.msg}`;
 
-    document.getElementById("od-ferm-cards").innerHTML = [
-      buildFullCard({
+    document.getElementById("od-ferm-list").innerHTML = [
+      cardHTML({
         title: "Mosto Alimentação",
         badge: maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim",
-        items: [
-          { label: "Brix", val: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))} %` },
-          { label: "Pol", val: `${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))} %` },
-          { label: "Pureza", val: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))} %` },
-          { label: "ART", val: `${fmt(artUlt)} %` },
-          { label: "Acidez H2SO4", val: `${fmt(toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia))} g/L` },
-          { label: "AR", val: `${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))} %` },
+        rows: [
+          { k: "Brix", v: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))} %` },
+          { k: "Pol", v: `${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))} %` },
+          { k: "Pureza", v: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))} %` },
+          { k: "ART", v: `${fmt(artUlt)} %` },
+          { k: "Acidez H2SO4", v: `${fmt(toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia))} g/L` },
+          { k: "AR", v: `${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))} %` },
         ],
         mediaDia: `ART ${fmt(artMed)} %`,
         safra: `ART ${fmt(maArt.safra)} %`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Mosto Fermentado",
         badge: mfGl.pct_safra ? `${fmt(mfGl.pct_safra, 1)}% Safra` : "Boletim",
-        items: [
-          { label: "% Fermento", val: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
-          { label: "Acidez H2SO4", val: `${fmt(toNum(mfAc.ultimo_lab) ?? toNum(mfAc.boletim_dia))} g/L` },
-          { label: "pH", val: fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia)) },
-          { label: "Viabilidade", val: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))} %` },
-          { label: "°GL", val: `${fmt(mfGlUlt)} °GL` },
-          { label: "ART Residual", val: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
+        rows: [
+          { k: "% Fermento", v: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
+          { k: "Acidez H2SO4", v: `${fmt(toNum(mfAc.ultimo_lab) ?? toNum(mfAc.boletim_dia))} g/L` },
+          { k: "pH", v: fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia)) },
+          { k: "Viabilidade", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))} %` },
+          { k: "°GL", v: `${fmt(mfGlUlt)} °GL` },
+          { k: "ART Residual", v: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
         ],
         mediaDia: `°GL ${fmt(mfGlMed)}`,
         safra: `°GL ${fmt(mfGl.safra)}`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Vinho",
         badge: vGl.pct_safra ? `${fmt(vGl.pct_safra, 1)}% Safra` : "Boletim",
-        items: [
-          { label: "% Fermento", val: `${fmt(toNum(vFerm.ultimo_lab) ?? toNum(vFerm.boletim_dia))} %` },
-          { label: "°GL", val: `${fmt(vinhoGlUlt)} °GL` },
-          { label: "Acidez H2SO4", val: `${fmt(toNum(vAc.ultimo_lab) ?? toNum(vAc.boletim_dia))} g/L` },
-          { label: "Ref. Destilação", val: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
+        rows: [
+          { k: "% Fermento", v: `${fmt(toNum(vFerm.ultimo_lab) ?? toNum(vFerm.boletim_dia))} %` },
+          { k: "°GL", v: `${fmt(vinhoGlUlt)} °GL` },
+          { k: "Acidez H2SO4", v: `${fmt(toNum(vAc.ultimo_lab) ?? toNum(vAc.boletim_dia))} g/L` },
+          { k: "Ref. Destilação", v: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
         ],
         mediaDia: `°GL ${fmt(vinhoGlMed)}`,
         safra: `°GL ${fmt(vGl.safra)}`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Leite Puro",
         badge: lpGl.pct_safra ? `${fmt(lpGl.pct_safra, 1)}% Safra` : "Boletim",
-        items: [
-          { label: "% Fermento", val: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
-          { label: "pH", val: fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia)) },
-          { label: "Brix", val: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
-          { label: "°GL", val: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
+        rows: [
+          { k: "% Fermento", v: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
+          { k: "pH", v: fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia)) },
+          { k: "Brix", v: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
+          { k: "°GL", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
         ],
         mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
         safra: `°GL ${fmt(lpGl.safra)}`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Leite Tratado",
         badge: ltGl.pct_safra ? `${fmt(ltGl.pct_safra, 1)}% Safra` : "Boletim",
-        items: [
-          { label: "% Fermento", val: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
-          { label: "pH", val: fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia)) },
-          { label: "Viabilidade", val: `${fmt(toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia))} %` },
-          { label: "Brix", val: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))} %` },
-          { label: "°GL", val: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
+        rows: [
+          { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
+          { k: "pH", v: fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia)) },
+          { k: "Viabilidade", v: `${fmt(toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia))} %` },
+          { k: "Brix", v: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))} %` },
+          { k: "°GL", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
         ],
         mediaDia: `°GL ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}`,
         safra: `°GL ${fmt(ltGl.safra)}`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Eficiência Estequiométrica (0,6475)",
         badge: efInfo.badge,
-        toneClass: efInfo.cls,
-        items: [
-          { label: "Última", val: `${fmt(efUlt)} %` },
-          { label: "Média Dia 07h", val: `${fmt(efMed)} %` },
-          { label: "°GL Vinho", val: `${fmt(vinhoGlUlt)} °GL` },
-          { label: "ART Mosto", val: `${fmt(artUlt)} %` },
+        tone: efInfo.cls,
+        rows: [
+          { k: "Última", v: `${fmt(efUlt)} %` },
+          { k: "Média Dia 07h", v: `${fmt(efMed)} %` },
+          { k: "°GL Vinho", v: `${fmt(vinhoGlUlt)} °GL` },
+          { k: "ART Mosto", v: `${fmt(artUlt)} %` },
         ],
         mediaDia: `${fmt(efMed)} %`,
         safra: "85,00 %",
@@ -2154,7 +2172,7 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Destilação (Anidro, Hidratado e Vinhaça) calibrada a partir do °GL
+    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2183,109 +2201,107 @@ if ('serviceWorker' in navigator) {
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia) ?? viAlcProj;
 
-    document.getElementById("od-dest-alert").className = "od-banner";
-    document.getElementById("od-dest-alert-text").innerHTML =
+    document.getElementById("od-dest-box").className = "od-tv-banner";
+    document.getElementById("od-dest-msg").innerHTML =
       glRef !== null
-        ? `<strong>Parâmetros de Destilação vinculados ao °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>).`
-        : `<strong>Parâmetros de Destilação:</strong> Aguardando °GL do vinho/mosto para calibrar projeções da destilação.`;
+        ? `<strong>Parâmetros de Destilação calibrados por °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>).`
+        : `<strong>Parâmetros de Destilação:</strong> Aguardando °GL do vinho/mosto para calibrar os parâmetros.`;
 
-    document.getElementById("od-dest-cards").innerHTML = [
-      buildFullCard({
+    document.getElementById("od-dest-list").innerHTML = [
+      cardHTML({
         title: "Etanol Anidro",
         badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        items: [
-          { label: "Densidade 20%", val: `${fmt(toNum(anDens.ultimo_lab) ?? toNum(anDens.boletim_dia), 4)} g/L` },
-          { label: "Grad. INPM", val: `${fmt(anInpmUlt)} INPM` },
-          { label: "Acidez Acética", val: `${fmt(toNum(anAc.ultimo_lab) ?? toNum(anAc.boletim_dia))} mg/L` },
-          { label: "Condutividade", val: `${fmt(toNum(anCond.ultimo_lab) ?? toNum(anCond.boletim_dia))} µS` },
+        rows: [
+          { k: "Densidade 20%", v: `${fmt(toNum(anDens.ultimo_lab) ?? toNum(anDens.boletim_dia), 4)} g/L` },
+          { k: "Grad. INPM", v: `${fmt(anInpmUlt)} INPM` },
+          { k: "Acidez Acética", v: `${fmt(toNum(anAc.ultimo_lab) ?? toNum(anAc.boletim_dia))} mg/L` },
+          { k: "Condutividade", v: `${fmt(toNum(anCond.ultimo_lab) ?? toNum(anCond.boletim_dia))} µS` },
         ],
         mediaDia: `${fmt(anInpmMed)} INPM`,
         safra: `${fmt(anInpm.safra)} INPM`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Etanol Hidratado",
         badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        items: [
-          { label: "Densidade 20%", val: `${fmt(toNum(hiDens.ultimo_lab) ?? toNum(hiDens.boletim_dia), 4)} g/L` },
-          { label: "Grad. INPM", val: `${fmt(hiInpmUlt)} INPM` },
-          { label: "Acidez Acética", val: `${fmt(toNum(hiAc.ultimo_lab) ?? toNum(hiAc.boletim_dia))} mg/L` },
-          { label: "pH", val: fmt(toNum(hiPh.ultimo_lab) ?? toNum(hiPh.boletim_dia)) },
-          { label: "Condutividade", val: `${fmt(toNum(hiCond.ultimo_lab) ?? toNum(hiCond.boletim_dia))} µS` },
+        rows: [
+          { k: "Densidade 20%", v: `${fmt(toNum(hiDens.ultimo_lab) ?? toNum(hiDens.boletim_dia), 4)} g/L` },
+          { k: "Grad. INPM", v: `${fmt(hiInpmUlt)} INPM` },
+          { k: "Acidez Acética", v: `${fmt(toNum(hiAc.ultimo_lab) ?? toNum(hiAc.boletim_dia))} mg/L` },
+          { k: "pH", v: fmt(toNum(hiPh.ultimo_lab) ?? toNum(hiPh.boletim_dia)) },
+          { k: "Condutividade", v: `${fmt(toNum(hiCond.ultimo_lab) ?? toNum(hiCond.boletim_dia))} µS` },
         ],
         mediaDia: `${fmt(hiInpmMed)} INPM`,
         safra: `${fmt(hiInpm.safra)} INPM`,
       }),
-      buildFullCard({
+      cardHTML({
         title: "Vinhaça",
         badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        items: [
-          { label: "Volume Vinhaça", val: `${fmt(viVolUlt, 3)} m³` },
-          { label: "Teor Alc. Col. 1", val: `${fmt(viAlcUlt)} %` },
-          { label: "Teor Potássio", val: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
+        rows: [
+          { k: "Volume Vinhaça", v: `${fmt(viVolUlt, 3)} m³` },
+          { k: "Teor Alc. Col. 1", v: `${fmt(viAlcUlt)} %` },
+          { k: "Teor Potássio", v: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
         ],
         mediaDia: `${fmt(viVolMed, 3)} m³`,
         safra: `${fmt(viVol.safra, 3)} m³`,
       }),
     ].join("");
 
-    // Tela 3: Vazão de Vinho & Pressão Coluna A atualizada com °GL
+    // Tela 3: Vazão Vinho & Pressão Coluna A atualizada pelo °GL
     const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
-    const ap1Vazao = (91.4 * fatorGl).toFixed(1);
-    const ap2Vazao = (52.6 * fatorGl).toFixed(1);
-    const ap1Press = (5.92 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
-    const ap2Press = (3.05 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
-    const perdaVinh = Math.max(0.005, 0.02 * (2 - fatorGl)).toFixed(3);
-    const cargaTotal = (10.94 * fatorGl).toFixed(2);
+    const ap1V = (91.4 * fatorGl).toFixed(1);
+    const ap2V = (52.6 * fatorGl).toFixed(1);
+    const ap1P = (5.92 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
+    const ap2P = (3.05 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
+    const perda = Math.max(0.005, 0.02 * (2 - fatorGl)).toFixed(3);
+    const carga = (10.94 * fatorGl).toFixed(2);
 
-    document.getElementById("od-gl-nominal-tag").textContent =
-      glRef !== null ? `VINHO ${fmt(glRef)} °GL` : "VINHO NOMINAL";
-    document.getElementById("od-coriolis-inpm").textContent =
-      anInpmUlt !== null ? Number(anInpmUlt).toFixed(3) : "100.000";
-    document.getElementById("od-perda-vinhaca").textContent = `Perda Vinhaça: ${perdaVinh}%`;
-    document.getElementById("od-carga-total").textContent = `Carga Total: ${cargaTotal} m³/h EtOH`;
-    document.getElementById("od-ap1-vazao").textContent = ap1Vazao;
-    document.getElementById("od-ap2-vazao").textContent = ap2Vazao;
-    document.getElementById("od-ap1-etoh").textContent = `${(6.95 * fatorGl).toFixed(2)} EtOH`;
-    document.getElementById("od-ap2-etoh").textContent = `${(4.00 * fatorGl).toFixed(2)} EtOH`;
-    document.getElementById("od-ap1-press").textContent = ap1Press;
-    document.getElementById("od-ap2-press").textContent = ap2Press;
+    document.getElementById("od-tag-gl").textContent = glRef !== null ? `VINHO ${fmt(glRef)} °GL` : "VINHO NOMINAL";
+    document.getElementById("od-val-coriolis").textContent = anInpmUlt !== null ? Number(anInpmUlt).toFixed(3) : "100.000";
+    document.getElementById("od-val-perda").textContent = `Perda Vinhaça: ${perda}%`;
+    document.getElementById("od-val-carga").textContent = `Carga Total: ${carga} m³/h EtOH`;
+    document.getElementById("od-val-ap1-v").textContent = ap1V;
+    document.getElementById("od-val-ap2-v").textContent = ap2V;
+    document.getElementById("od-val-ap1-e").textContent = `${(6.95 * fatorGl).toFixed(2)} EtOH`;
+    document.getElementById("od-val-ap2-e").textContent = `${(4.00 * fatorGl).toFixed(2)} EtOH`;
+    document.getElementById("od-val-ap1-p").textContent = ap1P;
+    document.getElementById("od-val-ap2-p").textContent = ap2P;
   }
 
-  function showScreen(idx) {
-    activeScreen = ((idx % 3) + 3) % 3;
-    [0, 1, 2].forEach((i) => {
-      const tabBtn = document.getElementById(`od-t-${i === 0 ? "ferm" : i === 1 ? "dest" : "sp"}`);
-      const panel = document.getElementById(`od-screen-${i}`);
-      if (tabBtn) tabBtn.classList.toggle("active", i === activeScreen);
-      if (panel) panel.style.display = i === activeScreen ? "block" : "none";
+  function showScreen(i) {
+    idxTela = ((i % 3) + 3) % 3;
+    [0, 1, 2].forEach((n) => {
+      document.getElementById(`od-tab-${n}`)?.classList.toggle("active", n === idxTela);
+      const pnl = document.getElementById(`od-pnl-${n}`);
+      if (pnl) pnl.style.display = n === idxTela ? "block" : "none";
     });
+    limparBarrasInferiores();
   }
 
-  function restartRotationTimer() {
-    if (timerId) clearInterval(timerId);
-    if (!rotateOn) return;
-    timerId = setInterval(() => {
-      showScreen(activeScreen + 1);
-    }, ROTATE_INTERVAL_MS);
+  function startLoop30() {
+    if (giroTimer) clearInterval(giroTimer);
+    if (!giroAtivo) return;
+    giroTimer = setInterval(() => {
+      showScreen(idxTela + 1);
+    }, GIRO_MS);
   }
 
-  window.odSetScreen = function (idx) {
-    showScreen(idx);
-    restartRotationTimer();
+  window.odGoScreen = function (i) {
+    showScreen(i);
+    startLoop30();
   };
 
-  window.odToggleRotation = function () {
-    rotateOn = !rotateOn;
-    const btn = document.getElementById("od-rot-btn");
-    btn.classList.toggle("paused", !rotateOn);
-    btn.textContent = rotateOn ? "Giro 30s: ATIVO" : "Giro 30s: PAUSADO";
-    restartRotationTimer();
+  window.odToggleRot30 = function () {
+    giroAtivo = !giroAtivo;
+    const btn = document.getElementById("od-btn-rot");
+    btn.classList.toggle("paused", !giroAtivo);
+    btn.textContent = giroAtivo ? "Giro 30s: ATIVO" : "Giro 30s: PAUSADO";
+    startLoop30();
   };
 
-  window.odToggleFullscreen = function () {
+  window.odToggleFS = function () {
     const el = document.getElementById("optidestil-process-screens");
     if (!document.fullscreenElement) {
       el.requestFullscreen?.().catch(() => {});
@@ -2294,38 +2310,39 @@ if ('serviceWorker' in navigator) {
     }
   };
 
-  function resetDailyOnNewCycle(payload) {
+  function resetDailyMedias(payload) {
     if (!payload) return payload;
-    const clone = JSON.parse(JSON.stringify(payload));
+    const copy = JSON.parse(JSON.stringify(payload));
     ["fermentacao", "destilacao"].forEach((blk) => {
-      if (clone[blk]) {
-        Object.keys(clone[blk]).forEach((k) => {
-          if (k.endsWith("_media_dia")) clone[blk][k] = null;
+      if (copy[blk]) {
+        Object.keys(copy[blk]).forEach((k) => {
+          if (k.endsWith("_media_dia")) copy[blk][k] = null;
         });
       }
     });
-    if (Array.isArray(clone.comparativo)) {
-      clone.comparativo.forEach((r) => {
+    if (Array.isArray(copy.comparativo)) {
+      copy.comparativo.forEach((r) => {
         r.media_dia_07h = null;
       });
     }
-    return clone;
+    return copy;
   }
 
-  async function syncAll() {
-    const statusEl = document.getElementById("od-live-status");
+  async function syncFeed() {
+    limparBarrasInferiores();
+    const stEl = document.getElementById("od-sync-txt");
     const diaOp = diaOp07h();
 
-    const cachedRaw = localStorage.getItem(CACHE_KEY);
-    if (cachedRaw) {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
       try {
-        const c = JSON.parse(cachedRaw);
-        renderAllScreens(c.dia_07h === diaOp ? c.data : resetDailyOnNewCycle(c.data));
+        const c = JSON.parse(raw);
+        renderAll(c.dia_07h === diaOp ? c.data : resetDailyMedias(c.data));
       } catch (_) {}
     }
 
     if (!navigator.onLine) {
-      statusEl.textContent = `Offline • Dia 07h: ${diaOp}`;
+      stEl.textContent = `Offline • Dia 07h: ${diaOp}`;
       return;
     }
 
@@ -2343,18 +2360,19 @@ if ('serviceWorker' in navigator) {
         })
       );
 
-      renderAllScreens(fresh);
+      renderAll(fresh);
       const hr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      statusEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
+      stEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
     } catch (_) {
-      statusEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
+      stEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
     }
   }
 
   showScreen(0);
-  restartRotationTimer();
-  syncAll();
-  setInterval(syncAll, 120000);
+  startLoop30();
+  syncFeed();
+  setInterval(syncFeed, 120000);
+  setInterval(limparBarrasInferiores, 4000);
 })();
 </script>
 </body>
