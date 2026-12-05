@@ -1,4 +1,4 @@
-const CACHE_NAME = 'optidestil-monte-alegre-pwa-v8';
+const CACHE_NAME = 'optidestil-monte-alegre-pwa-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
