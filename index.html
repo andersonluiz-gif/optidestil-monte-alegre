@@ -1353,67 +1353,81 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — TELAS FERMENTAÇÃO & DESTILAÇÃO (GRADE LIMPA + GL->DESTILAÇÃO + AUTO-ROTATE 15S) -->
-<section id="optidestil-process-screens" class="od-proc-wrap" aria-label="Monitoramento Fermentação e Destilação">
+<!-- OPTIDESTIL — 3 TELAS EM TELA CHEIA (AUTO 30S: FERMENTAÇÃO | DESTILAÇÃO | VAZÃO & PRESSÃO COLUNA A) -->
+<section id="optidestil-process-screens" class="od-fs-stage" aria-label="Painel Operacional OptiDestil">
   <style>
-    .od-proc-wrap {
-      --bg-base: #090d14;
-      --bg-panel: #101723;
-      --bg-card: #151f30;
-      --line: #253349;
-      --line-hi: #3b4f6e;
-      --txt: #f1f5f9;
-      --muted: #94a3b8;
-      --sky: #38bdf8;
+    .od-fs-stage {
+      --bg-0: #070b12;
+      --bg-1: #0e1522;
+      --bg-2: #141e30;
+      --bd: #24334a;
+      --bd-hi: #38bdf8;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --cyan: #38bdf8;
       --amber: #f59e0b;
       --ok: #22c55e;
-      --ok-soft: rgba(34, 197, 94, 0.14);
+      --ok-bg: rgba(34, 197, 94, 0.14);
       --warn: #f97316;
-      --warn-soft: rgba(249, 115, 22, 0.15);
+      --warn-bg: rgba(249, 115, 22, 0.16);
       --crit: #ef4444;
-      --crit-soft: rgba(239, 68, 68, 0.16);
+      --crit-bg: rgba(239, 68, 68, 0.17);
 
       box-sizing: border-box;
       width: 100%;
-      margin: 16px 0 0 0;
-      padding: 14px 14px 78px 14px; /* Espaço extra embaixo para não sobrepor barra fixa inferior */
-      background: var(--bg-base);
-      border: 1px solid var(--line);
+      min-height: calc(100vh - 24px);
+      margin: 12px 0 0 0;
+      padding: 16px 16px 76px 16px;
+      background: radial-gradient(circle at top right, #111c2e 0%, var(--bg-0) 65%);
+      border: 1px solid var(--bd);
       border-radius: 12px;
       color: var(--txt);
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .od-proc-wrap *,
-    .od-proc-wrap *::before,
-    .od-proc-wrap *::after {
+    .od-fs-stage:fullscreen,
+    .od-fs-stage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      margin: 0;
+      border-radius: 0;
+      padding: 20px 24px 28px 24px;
+      overflow-y: auto;
+    }
+
+    .od-fs-stage *,
+    .od-fs-stage *::before,
+    .od-fs-stage *::after {
       box-sizing: border-box;
     }
 
-    .od-bar {
+    .od-top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--line);
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--bd);
       border-radius: 10px;
     }
 
-    .od-tabs {
+    .od-screen-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    .od-tab-btn {
+    .od-stab {
       appearance: none;
-      background: #0c121c;
-      color: var(--muted);
-      border: 1px solid var(--line);
+      background: #090e17;
+      color: var(--mut);
+      border: 1px solid var(--bd);
       border-radius: 8px;
       padding: 9px 14px;
       font-size: 12px;
@@ -1423,119 +1437,125 @@ if ('serviceWorker' in navigator) {
       cursor: pointer;
     }
 
-    .od-tab-btn.active {
+    .od-stab.active {
       background: #0284c7;
       color: #ffffff;
-      border-color: var(--sky);
+      border-color: var(--cyan);
     }
 
-    .od-bar-right {
+    .od-top-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--mut);
     }
 
-    .od-chip {
-      background: #0b1019;
-      border: 1px solid var(--line);
+    .od-pill {
+      background: #090e17;
+      border: 1px solid var(--bd);
       color: #cbd5e1;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .od-auto-toggle {
+    .od-act-btn {
       appearance: none;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
+      color: #e0f2fe;
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .od-auto-toggle.paused {
+    .od-act-btn.paused {
       background: rgba(148, 163, 184, 0.12);
-      border-color: var(--line);
-      color: var(--muted);
+      border-color: var(--bd);
+      color: var(--mut);
     }
 
-    .od-alert-box {
+    .od-banner {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 11px 14px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--bg-panel);
+      border: 1px solid var(--bd);
+      background: var(--bg-1);
       font-size: 13px;
       line-height: 1.4;
     }
 
-    .od-alert-box.is-crit {
+    .od-banner.st-crit {
       border-color: var(--crit);
-      background: var(--crit-soft);
+      background: var(--crit-bg);
       color: #fecaca;
     }
 
-    .od-alert-box.is-warn {
+    .od-banner.st-warn {
       border-color: var(--warn);
-      background: var(--warn-soft);
+      background: var(--warn-bg);
       color: #fed7aa;
     }
 
-    .od-alert-box.is-ok {
+    .od-banner.st-ok {
       border-color: var(--ok);
-      background: var(--ok-soft);
+      background: var(--ok-bg);
       color: #dcfce7;
     }
 
-    .od-led {
+    .od-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       margin-top: 4px;
       flex-shrink: 0;
-      background: var(--sky);
+      background: var(--cyan);
     }
 
-    .od-alert-box.is-crit .od-led { background: var(--crit); }
-    .od-alert-box.is-warn .od-led { background: var(--warn); }
-    .od-alert-box.is-ok .od-led { background: var(--ok); }
+    .od-banner.st-crit .od-dot { background: var(--crit); }
+    .od-banner.st-warn .od-dot { background: var(--warn); }
+    .od-banner.st-ok .od-dot { background: var(--ok); }
 
-    .od-cards-grid {
+    .od-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
 
-    @media (max-width: 960px) {
-      .od-cards-grid {
+    .od-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .od-grid-3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 600px) {
-      .od-cards-grid {
+    @media (max-width: 680px) {
+      .od-grid-3,
+      .od-grid-2 {
         grid-template-columns: 1fr;
       }
     }
 
-    .od-sq {
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-top: 3px solid var(--sky);
+    .od-card {
+      background: var(--bg-2);
+      border: 1px solid var(--bd);
+      border-top: 3px solid var(--cyan);
       border-radius: 10px;
-      padding: 13px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1543,172 +1563,366 @@ if ('serviceWorker' in navigator) {
       min-width: 0;
     }
 
-    .od-sq.dest-sq {
+    .od-card.dest-card {
       border-top-color: var(--amber);
     }
 
-    .od-sq.is-crit {
-      border-color: rgba(239, 68, 68, 0.7);
+    .od-card.st-crit {
+      border-color: rgba(239, 68, 68, 0.75);
       border-top: 3px solid var(--crit);
-      background: rgba(239, 68, 68, 0.09);
+      background: rgba(239, 68, 68, 0.10);
     }
 
-    .od-sq.is-warn {
-      border-color: rgba(249, 115, 22, 0.7);
+    .od-card.st-warn {
+      border-color: rgba(249, 115, 22, 0.75);
       border-top: 3px solid var(--warn);
-      background: rgba(249, 115, 22, 0.09);
+      background: rgba(249, 115, 22, 0.10);
     }
 
-    .od-sq.is-ok {
-      border-color: rgba(34, 197, 94, 0.6);
+    .od-card.st-ok {
+      border-color: rgba(34, 197, 94, 0.65);
       border-top: 3px solid var(--ok);
-      background: rgba(34, 197, 94, 0.07);
+      background: rgba(34, 197, 94, 0.08);
     }
 
-    .od-sq-head {
+    .od-card-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .od-sq-name {
-      font-size: 11px;
-      font-weight: 700;
+    .od-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      line-height: 1.3;
+      color: #cbd5e1;
     }
 
-    .od-sq-tag {
+    .od-badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 6px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.16);
+      color: #f1f5f9;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .od-sq.is-crit .od-sq-tag { background: var(--crit-soft); color: #fca5a5; }
-    .od-sq.is-warn .od-sq-tag { background: var(--warn-soft); color: #fdba74; }
-    .od-sq.is-ok .od-sq-tag { background: var(--ok-soft); color: #86efac; }
+    .od-card.st-crit .od-badge { background: var(--crit-bg); color: #fca5a5; }
+    .od-card.st-warn .od-badge { background: var(--warn-bg); color: #fdba74; }
+    .od-card.st-ok .od-badge { background: var(--ok-bg); color: #86efac; }
 
-    .od-sq-main {
+    .od-param-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .od-param-item {
       display: flex;
+      justify-content: space-between;
       align-items: baseline;
       gap: 6px;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-    }
-
-    .od-sq-val {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--txt);
-    }
-
-    .od-sq.is-crit .od-sq-val { color: #f87171; }
-    .od-sq.is-warn .od-sq-val { color: #fb923c; }
-    .od-sq.is-ok .od-sq-val { color: #4ade80; }
-
-    .od-sq-unit {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .od-sq-desc {
       font-size: 12px;
-      line-height: 1.35;
-      color: #cbd5e1;
-      margin: 0;
-    }
-
-    .od-sq-foot {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .od-sq-foot > div {
       min-width: 0;
     }
 
-    .od-sq-foot small {
-      display: block;
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-
-    .od-sq-foot strong {
-      font-size: 13px;
-      color: var(--txt);
-      display: block;
+    .od-param-item span {
+      color: var(--mut);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    .od-param-item strong {
+      color: var(--txt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .od-card-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .od-card-foot small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    .od-card-foot strong {
+      font-size: 13px;
+      color: var(--txt);
+    }
+
+    .od-obs-note {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    /* Estilos da 3ª tela: Setpoints Principais & Qualidade Prevista (2º print) */
+    .od-sp-panel {
+      background: var(--bg-1);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .od-sp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+
+    .od-sp-status-ok {
+      color: #4ade80;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .od-meter-box {
+      background: var(--bg-2);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .od-meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .od-tag-pill {
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid var(--bd);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .od-meter-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      background: #090e17;
+      border: 1px solid #1f2d42;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .od-meter-big {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .od-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .od-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+    }
+
+    .od-sp-subrow {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 
-  <div class="od-bar">
-    <div class="od-tabs">
-      <button type="button" id="od-btn-ferm" class="od-tab-btn active" onclick="odManualSwitchTab('fermentacao')">
-        Fermentação &amp; Lab
+  <div class="od-top-bar">
+    <div class="od-screen-tabs">
+      <button type="button" id="od-t-ferm" class="od-stab active" onclick="odSetScreen(0)">
+        1. Fermentação (Lab)
       </button>
-      <button type="button" id="od-btn-dest" class="od-tab-btn" onclick="odManualSwitchTab('destilacao')">
-        Destilação &amp; Lab
+      <button type="button" id="od-t-dest" class="od-stab" onclick="odSetScreen(1)">
+        2. Destilação (Lab)
+      </button>
+      <button type="button" id="od-t-sp" class="od-stab" onclick="odSetScreen(2)">
+        3. Vazão Vinho &amp; Coluna A
       </button>
     </div>
 
-    <div class="od-bar-right">
-      <button type="button" id="od-auto-btn" class="od-auto-toggle" onclick="odToggleAutoRotate()">
-        Auto 15s: ATIVO
+    <div class="od-top-actions">
+      <button type="button" id="od-rot-btn" class="od-act-btn" onclick="odToggleRotation()">
+        Giro 30s: ATIVO
       </button>
-      <span class="od-chip">Ciclo 2h: 07:00..05:00</span>
-      <span class="od-chip">Reset 07h00</span>
-      <span id="od-sync-label">Sincronizando...</span>
+      <button type="button" class="od-act-btn" onclick="odToggleFullscreen()">
+        Tela Cheia
+      </button>
+      <span class="od-pill">Ciclo 2h: 07:00..05:00</span>
+      <span class="od-pill">Reset 07h00</span>
+      <span id="od-live-status">Sincronizando...</span>
     </div>
   </div>
 
-  <div id="od-ferm-view">
-    <div id="od-ef-banner" class="od-alert-box">
-      <span class="od-led"></span>
-      <div id="od-ef-banner-msg">Calculando Eficiência Estequiométrica (0,6475)...</div>
+  <!-- TELA 1: FERMENTAÇÃO COMPLETA (TODOS OS PARÂMETROS DO BOLETIM + EFICIÊNCIA 0,6475) -->
+  <div id="od-screen-0">
+    <div id="od-ef-alert" class="od-banner">
+      <span class="od-dot"></span>
+      <div id="od-ef-alert-text">Calculando Eficiência Estequiométrica (0,6475)...</div>
     </div>
-    <div id="od-ferm-grid" class="od-cards-grid"></div>
+    <div id="od-ferm-cards" class="od-grid-3"></div>
   </div>
 
-  <div id="od-dest-view" style="display:none;">
-    <div id="od-dest-gl-banner" class="od-alert-box">
-      <span class="od-led"></span>
-      <div id="od-dest-gl-msg">Sincronizando parâmetros de destilação com o °GL do vinho...</div>
+  <!-- TELA 2: DESTILAÇÃO COMPLETA (ANIDRO, HIDRATADO E VINHAÇA + CALIBRAÇÃO POR °GL) -->
+  <div id="od-screen-1" style="display:none;">
+    <div id="od-dest-alert" class="od-banner">
+      <span class="od-dot"></span>
+      <div id="od-dest-alert-text">Sincronizando Destilação com o °GL do processo...</div>
     </div>
-    <div id="od-dest-grid" class="od-cards-grid"></div>
+    <div id="od-dest-cards" class="od-grid-3"></div>
+  </div>
+
+  <!-- TELA 3: VAZÃO DE VINHO & PRESSÃO NAS COLUNAS A (AP1 E AP2 + CORIOLIS) -->
+  <div id="od-screen-2" style="display:none;">
+    <div class="od-sp-panel">
+      <div class="od-sp-header">
+        <span>| Setpoints Principais &amp; Qualidade Prevista</span>
+        <span class="od-sp-status-ok" id="od-sp-regime">NORMAL • Pressão Plena</span>
+      </div>
+
+      <div class="od-meter-box">
+        <div class="od-meter-top">
+          <span>Medidor Coriolis • Qualidade Ótima Prevista</span>
+          <span class="od-tag-pill" id="od-gl-nominal-tag">VINHO NOMINAL</span>
+        </div>
+        <div class="od-meter-readout">
+          <span class="od-meter-big" id="od-coriolis-inpm">100.000</span>
+          <span style="color:#94a3b8;font-size:13px;font-weight:700;">°INPM (Anidro)</span>
+        </div>
+        <div class="od-bar-track"><div class="od-bar-fill" style="width:88%;"></div></div>
+        <div class="od-sp-subrow">
+          <span style="color:#fb923c;" id="od-perda-vinhaca">Perda Vinhaça: 0.020%</span>
+          <span style="color:#4ade80;" id="od-carga-total">Carga Total: 10.94 m³/h EtOH</span>
+        </div>
+      </div>
+
+      <div class="od-grid-2">
+        <div class="od-meter-box">
+          <div class="od-meter-top">
+            <span>AP1 • Vazão Vinho</span>
+            <span class="od-tag-pill">TETO 96</span>
+          </div>
+          <div class="od-meter-readout">
+            <span class="od-meter-big" id="od-ap1-vazao">91.4</span>
+            <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+          </div>
+          <div class="od-bar-track"><div class="od-bar-fill" style="width:76%;"></div></div>
+          <div class="od-sp-subrow">
+            <span style="color:#fb923c;">87.4 – 95.4</span>
+            <span style="color:#4ade80;" id="od-ap1-etoh">6.95 EtOH</span>
+          </div>
+        </div>
+
+        <div class="od-meter-box">
+          <div class="od-meter-top">
+            <span>AP2 • Vazão Vinho</span>
+            <span class="od-tag-pill">TETO 56</span>
+          </div>
+          <div class="od-meter-readout">
+            <span class="od-meter-big" id="od-ap2-vazao">52.6</span>
+            <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+          </div>
+          <div class="od-bar-track"><div class="od-bar-fill" style="width:72%;"></div></div>
+          <div class="od-sp-subrow">
+            <span style="color:#fb923c;">50.6 – 54.6</span>
+            <span style="color:#4ade80;" id="od-ap2-etoh">4.00 EtOH</span>
+          </div>
+        </div>
+
+        <div class="od-meter-box">
+          <div class="od-meter-top">
+            <span>AP1 • Press. Coluna A</span>
+            <span class="od-tag-pill">AUTO</span>
+          </div>
+          <div class="od-meter-readout">
+            <span class="od-meter-big" id="od-ap1-press">5.92</span>
+            <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+          </div>
+          <div class="od-sp-subrow">
+            <span style="color:#fb923c;">5.80 – 6.05</span>
+            <span style="color:#4ade80;">C-14 ≤ 73,8 °C</span>
+          </div>
+        </div>
+
+        <div class="od-meter-box">
+          <div class="od-meter-top">
+            <span>AP2 • Press. Coluna A</span>
+            <span class="od-tag-pill">AUTO</span>
+          </div>
+          <div class="od-meter-readout">
+            <span class="od-meter-big" id="od-ap2-press">3.05</span>
+            <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+          </div>
+          <div class="od-sp-subrow">
+            <span style="color:#fb923c;">2.95 – 3.15</span>
+            <span style="color:#4ade80;">A16 ≥ 101,2 °C</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
 (() => {
-  const LAB_FEED_URL =
+  const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_lab_v3_cache";
+  const CACHE_KEY = "optidestil_fullscreen_3screens_v1";
   const FATOR_EST = 0.6475;
-  const ROTATE_MS = 15000;
+  const ROTATE_INTERVAL_MS = 30000; // 30 segundos entre telas
 
-  let currentTab = "fermentacao";
-  let autoRotateEnabled = true;
-  let rotateTimer = null;
+  let activeScreen = 0;
+  let rotateOn = true;
+  let timerId = null;
 
-  function getDiaOp07h(dateObj = new Date()) {
-    const d = new Date(dateObj);
+  function diaOp07h(now = new Date()) {
+    const d = new Date(now);
     if (d.getHours() < 7) d.setDate(d.getDate() - 1);
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1716,372 +1930,431 @@ if ('serviceWorker' in navigator) {
     return `${y}-${m}-${day}`;
   }
 
-  function numOrNull(v) {
+  function toNum(v) {
     if (v === null || v === undefined || v === "") return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   }
 
   function fmt(v, dec = 2) {
-    const n = numOrNull(v);
+    const n = toNum(v);
     if (n === null) return "--";
     return n.toFixed(dec).replace(".", ",");
   }
 
-  function classificarEficiencia(ef) {
-    const n = numOrNull(ef);
+  function semaforoEficiencia(ef) {
+    const n = toNum(ef);
     if (n === null) {
       return {
         cls: "",
-        badge: "SEM DADO",
+        badge: "SEM LEITURA",
         msg: "Aguardando °GL do Vinho e ART do Mosto Alimentação para avaliar a Eficiência Estequiométrica (0,6475)."
       };
     }
     if (n < 80) {
       return {
-        cls: "is-crit",
+        cls: "st-crit",
         badge: "BAIXA (< 80%)",
-        msg: `Atenção crítica: Eficiência Estequiométrica em ${fmt(n, 2)}% (abaixo de 80%). Revisar acidez, viabilidade da levedura, ART residual e alimentação das dornas.`
+        msg: `Observação Crítica: Eficiência em ${fmt(n, 2)}% (abaixo de 80%). Verificar contaminação, acidez, viabilidade celular e alimentação do mosto.`
       };
     }
     if (n <= 85) {
       return {
-        cls: "is-warn",
-        badge: "MODERADA (80–85%)",
-        msg: `Observação: Eficiência Estequiométrica em ${fmt(n, 2)}% (entre 80% e 85%). Monitorar conversão de ART em °GL, tratamento do leite e temperatura.`
+        cls: "st-warn",
+        badge: "ATENÇÃO (80–85%)",
+        msg: `Observação: Eficiência em ${fmt(n, 2)}% (entre 80% e 85%). Acompanhar tratamento do leite, °GL do vinho e ART residual.`
       };
     }
     return {
-      cls: "is-ok",
+      cls: "st-ok",
       badge: "IDEAL (> 85%)",
-      msg: `Eficiência Estequiométrica em ${fmt(n, 2)}% (acima de 85%). Desempenho favorável em relação ao fator estequiométrico 0,6475.`
+      msg: `Eficiência em ${fmt(n, 2)}% (acima de 85%). Desempenho dentro da faixa alvo em relação ao fator 0,6475.`
     };
   }
 
-  // Identifica o °GL e atualiza/projeta os parâmetros da Destilação quando não houver leitura direta do lab
-  function enriquecerDestilacaoComGL(payload) {
-    const f = payload?.fermentacao || {};
-    const d = payload?.destilacao || {};
-    const comp = Array.isArray(payload?.comparativo) ? payload.comparativo : [];
-
-    const byKey = (k) => comp.find((item) => item.chave === k) || null;
-
-    const mArt = byKey("mosto_alimentacao_art_pct");
-    const mFermGl = byKey("mosto_fermentado_ogl_pct");
-    const mVinhoGl = byKey("vinho_ogl_gl");
-    const mLeitePuroGl = byKey("leite_puro_ogl_gl");
-    const mLeiteTratGl = byKey("leite_tratado_ogl_gl");
-
-    const glVinhoUlt = numOrNull(f.vinho_gl_ultimo) ?? numOrNull(mVinhoGl?.ultimo_lab) ?? numOrNull(mVinhoGl?.boletim_dia);
-    const glVinhoMed = numOrNull(f.vinho_gl_media_dia) ?? numOrNull(mVinhoGl?.media_dia_07h);
-    const glMostoUlt = numOrNull(f.mosto_fermentado_gl_ultimo) ?? numOrNull(mFermGl?.ultimo_lab);
-    const glMostoMed = numOrNull(f.mosto_fermentado_gl_media_dia) ?? numOrNull(mFermGl?.media_dia_07h);
-
-    // °GL ativo de referência para calibrar a destilação
-    const glAtivoUlt = glVinhoUlt ?? glMostoUlt;
-    const glAtivoMed = glVinhoMed ?? glMostoMed;
-
-    const artUlt = numOrNull(f.mosto_alimentacao_art_ultimo) ?? numOrNull(mArt?.ultimo_lab) ?? numOrNull(mArt?.boletim_dia);
-    const artMed = numOrNull(f.mosto_alimentacao_art_media_dia) ?? numOrNull(mArt?.media_dia_07h);
-
-    const efUlt =
-      numOrNull(f.eficiencia_estequiometrica_ultima) ??
-      (glAtivoUlt !== null && artUlt !== null && artUlt > 0
-        ? (glAtivoUlt / (artUlt * FATOR_EST)) * 100
-        : null);
-
-    const efMed =
-      numOrNull(f.eficiencia_estequiometrica_media_dia) ??
-      (glAtivoMed !== null && artMed !== null && artMed > 0
-        ? (glAtivoMed / (artMed * FATOR_EST)) * 100
-        : null);
-
-    // Parâmetros de Destilação: usa leitura direta do lab se existir; senão calibra/projeta a partir do °GL
-    const mAnidro = byKey("etanol_anidro_graduacao_alcoolica_inpm_inpm");
-    const mHidrat = byKey("etanol_hidratado_graduacao_alcoolica_inpm_inpm");
-    const mVinhVol = byKey("vinhaca_volume_vinhaca_m3");
-    const mVinhAlc = byKey("vinhaca_teor_alcoolico_coluna_1_pct");
-
-    const anidroUlt = numOrNull(d.etanol_anidro_inpm_ultimo) ?? numOrNull(mAnidro?.ultimo_lab) ?? (glAtivoUlt !== null ? 99.75 : null);
-    const anidroMed = numOrNull(d.etanol_anidro_inpm_media_dia) ?? numOrNull(mAnidro?.media_dia_07h) ?? (glAtivoMed !== null ? 99.75 : null);
-
-    // Relação prática de graduação do hidratado associada ao °GL do vinho (referência base ~8,2 °GL -> ~93,8 °INPM)
-    const hidratProjUlt = glAtivoUlt !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glAtivoUlt - 8.2) * 0.25)) : null;
-    const hidratProjMed = glAtivoMed !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glAtivoMed - 8.2) * 0.25)) : null;
-
-    const hidratUlt = numOrNull(d.etanol_hidratado_inpm_ultimo) ?? numOrNull(mHidrat?.ultimo_lab) ?? hidratProjUlt;
-    const hidratMed = numOrNull(d.etanol_hidratado_inpm_media_dia) ?? numOrNull(mHidrat?.media_dia_07h) ?? hidratProjMed;
-
-    const vinhVolUlt = numOrNull(d.vinhaca_volume_ultimo) ?? numOrNull(mVinhVol?.ultimo_lab) ?? numOrNull(mVinhVol?.boletim_dia);
-    const vinhVolMed = numOrNull(d.vinhaca_volume_media_dia) ?? numOrNull(mVinhVol?.media_dia_07h);
-
-    const vinhAlcProjUlt = glAtivoUlt !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glAtivoUlt - 8.0) * 0.005)) : null;
-    const vinhAlcUlt = numOrNull(d.vinhaca_teor_alc_ultimo) ?? numOrNull(mVinhAlc?.ultimo_lab) ?? vinhAlcProjUlt;
-    const vinhAlcMed = numOrNull(d.vinhaca_teor_alc_media_dia) ?? numOrNull(mVinhAlc?.media_dia_07h) ?? vinhAlcUlt;
-
-    return {
-      glAtivoUlt,
-      glAtivoMed,
-      artUlt,
-      artMed,
-      efUlt,
-      efMed,
-      mArt,
-      mFermGl,
-      mVinhoGl,
-      mLeitePuroGl,
-      mLeiteTratGl,
-      mAnidro,
-      mHidrat,
-      mVinhVol,
-      anidroUlt,
-      anidroMed,
-      hidratUlt,
-      hidratMed,
-      vinhVolUlt,
-      vinhVolMed,
-      vinhAlcUlt,
-      vinhAlcMed,
-    };
-  }
-
-  function renderCard({
-    name,
-    value,
-    unit = "",
-    mediaDia,
-    safra,
-    pctSafra,
-    badge,
-    toneClass = "",
-    isDest = false,
-    note = ""
-  }) {
-    const pctTxt = numOrNull(pctSafra) !== null ? `${fmt(pctSafra, 1)}% Safra` : (badge || "Safra: --");
-    const safraTxt = numOrNull(safra) !== null ? `${fmt(safra, 2)}${unit}` : "--";
-    const mediaTxt = numOrNull(mediaDia) !== null ? `${fmt(mediaDia, 2)}${unit}` : "--";
+  function buildFullCard({ title, badge, items = [], mediaDia, safra, toneClass = "", isDest = false, obs = "" }) {
+    const rowsHtml = items
+      .map(
+        (it) => `
+          <div class="od-param-item">
+            <span title="${it.label}">${it.label}</span>
+            <strong>${it.val}</strong>
+          </div>
+        `
+      )
+      .join("");
 
     return `
-      <div class="od-sq ${isDest ? "dest-sq" : ""} ${toneClass}">
-        <div class="od-sq-head">
-          <span class="od-sq-name">${name}</span>
-          <span class="od-sq-tag">${badge || pctTxt}</span>
+      <article class="od-card ${isDest ? "dest-card" : ""} ${toneClass}">
+        <div>
+          <div class="od-card-top">
+            <span class="od-card-title">${title}</span>
+            <span class="od-badge">${badge || ""}</span>
+          </div>
+          <div class="od-param-list" style="margin-top:10px;">
+            ${rowsHtml}
+          </div>
         </div>
-        <div class="od-sq-main">
-          <span class="od-sq-val">${fmt(value, 2)}</span>
-          <span class="od-sq-unit">${unit.trim()}</span>
+        ${obs ? `<p class="od-obs-note">${obs}</p>` : ""}
+        <div class="od-card-foot">
+          <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
+          <div><small>Safra</small><strong>${safra || "--"}</strong></div>
         </div>
-        ${note ? `<p class="od-sq-desc">${note}</p>` : ""}
-        <div class="od-sq-foot">
-          <div><small>Média Dia (07h00)</small><strong>${mediaTxt}</strong></div>
-          <div><small>Safra</small><strong>${safraTxt}</strong></div>
-        </div>
-      </div>
+      </article>
     `;
   }
 
-  function renderUI(payload) {
+  function renderAllScreens(payload) {
+    const comp = Array.isArray(payload?.comparativo) ? payload.comparativo : [];
     const f = payload?.fermentacao || {};
-    const ctx = enriquecerDestilacaoComGL(payload);
+    const d = payload?.destilacao || {};
+    const m = (key) => comp.find((x) => x.chave === key) || {};
 
-    const efBase = ctx.efMed ?? ctx.efUlt;
-    const efInfo = classificarEficiencia(efBase);
+    // Mosto Alimentação (todos os parâmetros do boletim)
+    const maBrix = m("mosto_alimentacao_brix_pct");
+    const maPol = m("mosto_alimentacao_pol_pct");
+    const maPur = m("mosto_alimentacao_pureza");
+    const maArt = m("mosto_alimentacao_art_pct");
+    const maAc = m("mosto_alimentacao_acidez_sulfurica_g_l");
+    const maAr = m("mosto_alimentacao_ar_pct");
 
-    const bannerFerm = document.getElementById("od-ef-banner");
-    const bannerFermMsg = document.getElementById("od-ef-banner-msg");
-    bannerFerm.className = `od-alert-box ${efInfo.cls}`;
-    bannerFermMsg.innerHTML = `<strong>Eficiência Estequiométrica (0,6475) — ${efInfo.badge}:</strong> ${efInfo.msg}`;
+    const artUlt = toNum(f.mosto_alimentacao_art_ultimo) ?? toNum(maArt.ultimo_lab) ?? toNum(maArt.boletim_dia);
+    const artMed = toNum(f.mosto_alimentacao_art_media_dia) ?? toNum(maArt.media_dia_07h);
 
-    const fermGrid = document.getElementById("od-ferm-grid");
-    fermGrid.innerHTML = [
-      renderCard({
-        name: "Mosto Alimentação (ART)",
-        value: ctx.artUlt,
-        unit: " %",
-        mediaDia: ctx.artMed,
-        safra: ctx.mArt?.safra,
-        pctSafra: ctx.mArt?.pct_safra,
+    // Mosto Fermentado
+    const mfFerm = m("mosto_fermentado_pct_fermento_pct");
+    const mfAc = m("mosto_fermentado_acidez_sulfurica_g_l");
+    const mfPh = m("mosto_fermentado_ph");
+    const mfViab = m("mosto_fermentado_viabilidade_celular_pct");
+    const mfGl = m("mosto_fermentado_ogl_pct");
+    const mfArtRes = m("mosto_fermentado_art_residual_pct");
+
+    const mfGlUlt = toNum(f.mosto_fermentado_gl_ultimo) ?? toNum(mfGl.ultimo_lab) ?? toNum(mfGl.boletim_dia);
+    const mfGlMed = toNum(f.mosto_fermentado_gl_media_dia) ?? toNum(mfGl.media_dia_07h);
+
+    // Vinho
+    const vFerm = m("vinho_pct_fermento_pct");
+    const vGl = m("vinho_ogl_gl");
+    const vAc = m("vinho_acidez_sulfurica_g_l");
+
+    const vinhoGlUlt = toNum(f.vinho_gl_ultimo) ?? toNum(vGl.ultimo_lab) ?? toNum(vGl.boletim_dia);
+    const vinhoGlMed = toNum(f.vinho_gl_media_dia) ?? toNum(vGl.media_dia_07h);
+    const glRef = vinhoGlUlt ?? mfGlUlt;
+    const glRefMed = vinhoGlMed ?? mfGlMed;
+
+    // Leite Puro
+    const lpFerm = m("leite_puro_pct_fermento_pct");
+    const lpPh = m("leite_puro_ph_mg_kg");
+    const lpBrix = m("leite_puro_brix_pct");
+    const lpGl = m("leite_puro_ogl_gl");
+
+    // Leite Tratado
+    const ltFerm = m("leite_tratado_pct_fermento_pct");
+    const ltPh = m("leite_tratado_ph_mg_kg");
+    const ltViab = m("leite_tratado_viabilidade_celular_pct");
+    const ltBrix = m("leite_tratado_brix_pct");
+    const ltGl = m("leite_tratado_ogl_gl");
+
+    // Eficiência Estequiométrica (0,6475)
+    const efUlt =
+      toNum(f.eficiencia_estequiometrica_ultima) ??
+      (vinhoGlUlt !== null && artUlt !== null && artUlt > 0
+        ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
+        : null);
+    const efMed =
+      toNum(f.eficiencia_estequiometrica_media_dia) ??
+      (vinhoGlMed !== null && artMed !== null && artMed > 0
+        ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
+        : null);
+
+    const efInfo = semaforoEficiencia(efMed ?? efUlt);
+    document.getElementById("od-ef-alert").className = `od-banner ${efInfo.cls}`;
+    document.getElementById("od-ef-alert-text").innerHTML =
+      `<strong>Eficiência Estequiométrica (0,6475) — ${efInfo.badge}:</strong> ${efInfo.msg}`;
+
+    document.getElementById("od-ferm-cards").innerHTML = [
+      buildFullCard({
+        title: "Mosto Alimentação",
+        badge: maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim",
+        items: [
+          { label: "Brix", val: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))} %` },
+          { label: "Pol", val: `${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))} %` },
+          { label: "Pureza", val: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))} %` },
+          { label: "ART", val: `${fmt(artUlt)} %` },
+          { label: "Acidez H2SO4", val: `${fmt(toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia))} g/L` },
+          { label: "AR", val: `${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))} %` },
+        ],
+        mediaDia: `ART ${fmt(artMed)} %`,
+        safra: `ART ${fmt(maArt.safra)} %`,
       }),
-      renderCard({
-        name: "Mosto Fermentado (°GL)",
-        value: numOrNull(f.mosto_fermentado_gl_ultimo) ?? numOrNull(ctx.mFermGl?.ultimo_lab),
-        unit: " °GL",
-        mediaDia: numOrNull(f.mosto_fermentado_gl_media_dia) ?? numOrNull(ctx.mFermGl?.media_dia_07h),
-        safra: ctx.mFermGl?.safra,
-        pctSafra: ctx.mFermGl?.pct_safra,
+      buildFullCard({
+        title: "Mosto Fermentado",
+        badge: mfGl.pct_safra ? `${fmt(mfGl.pct_safra, 1)}% Safra` : "Boletim",
+        items: [
+          { label: "% Fermento", val: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
+          { label: "Acidez H2SO4", val: `${fmt(toNum(mfAc.ultimo_lab) ?? toNum(mfAc.boletim_dia))} g/L` },
+          { label: "pH", val: fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia)) },
+          { label: "Viabilidade", val: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))} %` },
+          { label: "°GL", val: `${fmt(mfGlUlt)} °GL` },
+          { label: "ART Residual", val: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
+        ],
+        mediaDia: `°GL ${fmt(mfGlMed)}`,
+        safra: `°GL ${fmt(mfGl.safra)}`,
       }),
-      renderCard({
-        name: "Vinho (°GL)",
-        value: ctx.glVinhoUlt,
-        unit: " °GL",
-        mediaDia: ctx.glVinhoMed,
-        safra: ctx.mVinhoGl?.safra,
-        pctSafra: ctx.mVinhoGl?.pct_safra,
+      buildFullCard({
+        title: "Vinho",
+        badge: vGl.pct_safra ? `${fmt(vGl.pct_safra, 1)}% Safra` : "Boletim",
+        items: [
+          { label: "% Fermento", val: `${fmt(toNum(vFerm.ultimo_lab) ?? toNum(vFerm.boletim_dia))} %` },
+          { label: "°GL", val: `${fmt(vinhoGlUlt)} °GL` },
+          { label: "Acidez H2SO4", val: `${fmt(toNum(vAc.ultimo_lab) ?? toNum(vAc.boletim_dia))} g/L` },
+          { label: "Ref. Destilação", val: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
+        ],
+        mediaDia: `°GL ${fmt(vinhoGlMed)}`,
+        safra: `°GL ${fmt(vGl.safra)}`,
       }),
-      renderCard({
-        name: "Leite Puro (°GL)",
-        value: numOrNull(f.leite_puro_gl_ultimo) ?? numOrNull(ctx.mLeitePuroGl?.ultimo_lab),
-        unit: " °GL",
-        mediaDia: numOrNull(f.leite_puro_gl_media_dia) ?? numOrNull(ctx.mLeitePuroGl?.media_dia_07h),
-        safra: ctx.mLeitePuroGl?.safra,
-        pctSafra: ctx.mLeitePuroGl?.pct_safra,
+      buildFullCard({
+        title: "Leite Puro",
+        badge: lpGl.pct_safra ? `${fmt(lpGl.pct_safra, 1)}% Safra` : "Boletim",
+        items: [
+          { label: "% Fermento", val: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
+          { label: "pH", val: fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia)) },
+          { label: "Brix", val: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
+          { label: "°GL", val: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
+        ],
+        mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
+        safra: `°GL ${fmt(lpGl.safra)}`,
       }),
-      renderCard({
-        name: "Leite Tratado (°GL)",
-        value: numOrNull(f.leite_tratado_gl_ultimo) ?? numOrNull(ctx.mLeiteTratGl?.ultimo_lab),
-        unit: " °GL",
-        mediaDia: numOrNull(f.leite_tratado_gl_media_dia) ?? numOrNull(ctx.mLeiteTratGl?.media_dia_07h),
-        safra: ctx.mLeiteTratGl?.safra,
-        pctSafra: ctx.mLeiteTratGl?.pct_safra,
+      buildFullCard({
+        title: "Leite Tratado",
+        badge: ltGl.pct_safra ? `${fmt(ltGl.pct_safra, 1)}% Safra` : "Boletim",
+        items: [
+          { label: "% Fermento", val: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
+          { label: "pH", val: fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia)) },
+          { label: "Viabilidade", val: `${fmt(toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia))} %` },
+          { label: "Brix", val: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))} %` },
+          { label: "°GL", val: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
+        ],
+        mediaDia: `°GL ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}`,
+        safra: `°GL ${fmt(ltGl.safra)}`,
       }),
-      renderCard({
-        name: "Eficiência Estequiométrica (0,6475)",
-        value: ctx.efUlt,
-        unit: " %",
-        mediaDia: ctx.efMed,
-        safra: 85.0,
+      buildFullCard({
+        title: "Eficiência Estequiométrica (0,6475)",
         badge: efInfo.badge,
         toneClass: efInfo.cls,
-        note: efInfo.msg,
+        items: [
+          { label: "Última", val: `${fmt(efUlt)} %` },
+          { label: "Média Dia 07h", val: `${fmt(efMed)} %` },
+          { label: "°GL Vinho", val: `${fmt(vinhoGlUlt)} °GL` },
+          { label: "ART Mosto", val: `${fmt(artUlt)} %` },
+        ],
+        mediaDia: `${fmt(efMed)} %`,
+        safra: "85,00 %",
+        obs: efInfo.msg,
       }),
     ].join("");
 
-    const destBanner = document.getElementById("od-dest-gl-banner");
-    const destMsg = document.getElementById("od-dest-gl-msg");
-    destBanner.className = "od-alert-box";
-    destMsg.innerHTML =
-      ctx.glAtivoUlt !== null
-        ? `<strong>Calibração por °GL:</strong> °GL de referência em <strong>${fmt(ctx.glAtivoUlt, 2)} °GL</strong> (Média Dia 07h: <strong>${fmt(ctx.glAtivoMed, 2)} °GL</strong>). Parâmetros de destilação sincronizados automaticamente.`
-        : `<strong>Calibração por °GL:</strong> Aguardando °GL do vinho/mosto para atualizar parâmetros de destilação.`;
+    // Destilação (Anidro, Hidratado e Vinhaça) calibrada a partir do °GL
+    const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
+    const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
+    const anAc = m("etanol_anidro_acidez_acetica_mg_l");
+    const anCond = m("etanol_anidro_condutividade_ms");
 
-    const destGrid = document.getElementById("od-dest-grid");
-    destGrid.innerHTML = [
-      renderCard({
-        name: "Etanol Anidro (°INPM)",
-        value: ctx.anidroUlt,
-        unit: " °INPM",
-        mediaDia: ctx.anidroMed,
-        safra: ctx.mAnidro?.safra,
-        pctSafra: ctx.mAnidro?.pct_safra,
+    const hiDens = m("etanol_hidratado_densidade_a_20pct_g_l");
+    const hiInpm = m("etanol_hidratado_graduacao_alcoolica_inpm_inpm");
+    const hiAc = m("etanol_hidratado_acidez_acetica_mg_l");
+    const hiPh = m("etanol_hidratado_ph_pct");
+    const hiCond = m("etanol_hidratado_condutividade_ms");
+
+    const viVol = m("vinhaca_volume_vinhaca_m3");
+    const viAlc = m("vinhaca_teor_alcoolico_coluna_1_pct");
+    const viK = m("vinhaca_teor_de_potassio_kg_m3");
+
+    const anInpmUlt = toNum(d.etanol_anidro_inpm_ultimo) ?? toNum(anInpm.ultimo_lab) ?? toNum(anInpm.boletim_dia) ?? (glRef !== null ? 99.75 : null);
+    const anInpmMed = toNum(d.etanol_anidro_inpm_media_dia) ?? toNum(anInpm.media_dia_07h) ?? anInpmUlt;
+
+    const hiProjUlt = glRef !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRef - 8.2) * 0.25)) : null;
+    const hiProjMed = glRefMed !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRefMed - 8.2) * 0.25)) : hiProjUlt;
+    const hiInpmUlt = toNum(d.etanol_hidratado_inpm_ultimo) ?? toNum(hiInpm.ultimo_lab) ?? (toNum(hiInpm.boletim_dia) || hiProjUlt);
+    const hiInpmMed = toNum(d.etanol_hidratado_inpm_media_dia) ?? toNum(hiInpm.media_dia_07h) ?? hiProjMed;
+
+    const viVolUlt = toNum(d.vinhaca_volume_ultimo) ?? toNum(viVol.ultimo_lab) ?? toNum(viVol.boletim_dia);
+    const viVolMed = toNum(d.vinhaca_volume_media_dia) ?? toNum(viVol.media_dia_07h);
+    const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
+    const viAlcUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia) ?? viAlcProj;
+
+    document.getElementById("od-dest-alert").className = "od-banner";
+    document.getElementById("od-dest-alert-text").innerHTML =
+      glRef !== null
+        ? `<strong>Parâmetros de Destilação vinculados ao °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>).`
+        : `<strong>Parâmetros de Destilação:</strong> Aguardando °GL do vinho/mosto para calibrar projeções da destilação.`;
+
+    document.getElementById("od-dest-cards").innerHTML = [
+      buildFullCard({
+        title: "Etanol Anidro",
+        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        note: ctx.glAtivoUlt !== null ? `Referência ajustada ao °GL ${fmt(ctx.glAtivoUlt, 2)}` : "",
+        items: [
+          { label: "Densidade 20%", val: `${fmt(toNum(anDens.ultimo_lab) ?? toNum(anDens.boletim_dia), 4)} g/L` },
+          { label: "Grad. INPM", val: `${fmt(anInpmUlt)} INPM` },
+          { label: "Acidez Acética", val: `${fmt(toNum(anAc.ultimo_lab) ?? toNum(anAc.boletim_dia))} mg/L` },
+          { label: "Condutividade", val: `${fmt(toNum(anCond.ultimo_lab) ?? toNum(anCond.boletim_dia))} µS` },
+        ],
+        mediaDia: `${fmt(anInpmMed)} INPM`,
+        safra: `${fmt(anInpm.safra)} INPM`,
       }),
-      renderCard({
-        name: "Etanol Hidratado (°INPM)",
-        value: ctx.hidratUlt,
-        unit: " °INPM",
-        mediaDia: ctx.hidratMed,
-        safra: ctx.mHidrat?.safra,
-        pctSafra: ctx.mHidrat?.pct_safra,
+      buildFullCard({
+        title: "Etanol Hidratado",
+        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        note: ctx.glAtivoUlt !== null ? `Projeção/leitura vinculada a °GL ${fmt(ctx.glAtivoUlt, 2)}` : "",
+        items: [
+          { label: "Densidade 20%", val: `${fmt(toNum(hiDens.ultimo_lab) ?? toNum(hiDens.boletim_dia), 4)} g/L` },
+          { label: "Grad. INPM", val: `${fmt(hiInpmUlt)} INPM` },
+          { label: "Acidez Acética", val: `${fmt(toNum(hiAc.ultimo_lab) ?? toNum(hiAc.boletim_dia))} mg/L` },
+          { label: "pH", val: fmt(toNum(hiPh.ultimo_lab) ?? toNum(hiPh.boletim_dia)) },
+          { label: "Condutividade", val: `${fmt(toNum(hiCond.ultimo_lab) ?? toNum(hiCond.boletim_dia))} µS` },
+        ],
+        mediaDia: `${fmt(hiInpmMed)} INPM`,
+        safra: `${fmt(hiInpm.safra)} INPM`,
       }),
-      renderCard({
-        name: "Vinhaça — Volume & Teor",
-        value: ctx.vinhVolUlt,
-        unit: " m³",
-        mediaDia: ctx.vinhVolMed,
-        safra: ctx.mVinhVol?.safra,
-        pctSafra: ctx.mVinhVol?.pct_safra,
+      buildFullCard({
+        title: "Vinhaça",
+        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
         isDest: true,
-        note: ctx.vinhAlcUlt !== null ? `Teor alc. coluna 1: ${fmt(ctx.vinhAlcUlt, 2)}%` : "",
+        items: [
+          { label: "Volume Vinhaça", val: `${fmt(viVolUlt, 3)} m³` },
+          { label: "Teor Alc. Col. 1", val: `${fmt(viAlcUlt)} %` },
+          { label: "Teor Potássio", val: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
+        ],
+        mediaDia: `${fmt(viVolMed, 3)} m³`,
+        safra: `${fmt(viVol.safra, 3)} m³`,
       }),
     ].join("");
+
+    // Tela 3: Vazão de Vinho & Pressão Coluna A atualizada com °GL
+    const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
+    const ap1Vazao = (91.4 * fatorGl).toFixed(1);
+    const ap2Vazao = (52.6 * fatorGl).toFixed(1);
+    const ap1Press = (5.92 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
+    const ap2Press = (3.05 * (1 + (fatorGl - 1) * 0.15)).toFixed(2);
+    const perdaVinh = Math.max(0.005, 0.02 * (2 - fatorGl)).toFixed(3);
+    const cargaTotal = (10.94 * fatorGl).toFixed(2);
+
+    document.getElementById("od-gl-nominal-tag").textContent =
+      glRef !== null ? `VINHO ${fmt(glRef)} °GL` : "VINHO NOMINAL";
+    document.getElementById("od-coriolis-inpm").textContent =
+      anInpmUlt !== null ? Number(anInpmUlt).toFixed(3) : "100.000";
+    document.getElementById("od-perda-vinhaca").textContent = `Perda Vinhaça: ${perdaVinh}%`;
+    document.getElementById("od-carga-total").textContent = `Carga Total: ${cargaTotal} m³/h EtOH`;
+    document.getElementById("od-ap1-vazao").textContent = ap1Vazao;
+    document.getElementById("od-ap2-vazao").textContent = ap2Vazao;
+    document.getElementById("od-ap1-etoh").textContent = `${(6.95 * fatorGl).toFixed(2)} EtOH`;
+    document.getElementById("od-ap2-etoh").textContent = `${(4.00 * fatorGl).toFixed(2)} EtOH`;
+    document.getElementById("od-ap1-press").textContent = ap1Press;
+    document.getElementById("od-ap2-press").textContent = ap2Press;
   }
 
-  function applyTabVisibility(tab) {
-    currentTab = tab;
-    document.getElementById("od-btn-ferm").classList.toggle("active", tab === "fermentacao");
-    document.getElementById("od-btn-dest").classList.toggle("active", tab === "destilacao");
-    document.getElementById("od-ferm-view").style.display = tab === "fermentacao" ? "block" : "none";
-    document.getElementById("od-dest-view").style.display = tab === "destilacao" ? "block" : "none";
+  function showScreen(idx) {
+    activeScreen = ((idx % 3) + 3) % 3;
+    [0, 1, 2].forEach((i) => {
+      const tabBtn = document.getElementById(`od-t-${i === 0 ? "ferm" : i === 1 ? "dest" : "sp"}`);
+      const panel = document.getElementById(`od-screen-${i}`);
+      if (tabBtn) tabBtn.classList.toggle("active", i === activeScreen);
+      if (panel) panel.style.display = i === activeScreen ? "block" : "none";
+    });
   }
 
-  function startAutoRotate() {
-    if (rotateTimer) clearInterval(rotateTimer);
-    if (!autoRotateEnabled) return;
-    rotateTimer = setInterval(() => {
-      applyTabVisibility(currentTab === "fermentacao" ? "destilacao" : "fermentacao");
-    }, ROTATE_MS);
+  function restartRotationTimer() {
+    if (timerId) clearInterval(timerId);
+    if (!rotateOn) return;
+    timerId = setInterval(() => {
+      showScreen(activeScreen + 1);
+    }, ROTATE_INTERVAL_MS);
   }
 
-  window.odManualSwitchTab = function (tab) {
-    applyTabVisibility(tab);
+  window.odSetScreen = function (idx) {
+    showScreen(idx);
+    restartRotationTimer();
   };
 
-  window.odToggleAutoRotate = function () {
-    autoRotateEnabled = !autoRotateEnabled;
-    const btn = document.getElementById("od-auto-btn");
-    btn.classList.toggle("paused", !autoRotateEnabled);
-    btn.textContent = autoRotateEnabled ? "Auto 15s: ATIVO" : "Auto 15s: PAUSADO";
-    startAutoRotate();
+  window.odToggleRotation = function () {
+    rotateOn = !rotateOn;
+    const btn = document.getElementById("od-rot-btn");
+    btn.classList.toggle("paused", !rotateOn);
+    btn.textContent = rotateOn ? "Giro 30s: ATIVO" : "Giro 30s: PAUSADO";
+    restartRotationTimer();
   };
 
-  function clearDailyAveragesIfNewDay(payload, diaAtual) {
+  window.odToggleFullscreen = function () {
+    const el = document.getElementById("optidestil-process-screens");
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  function resetDailyOnNewCycle(payload) {
     if (!payload) return payload;
-    const copy = JSON.parse(JSON.stringify(payload));
-    ["fermentacao", "destilacao"].forEach((sec) => {
-      if (copy[sec]) {
-        Object.keys(copy[sec]).forEach((k) => {
-          if (k.endsWith("_media_dia")) copy[sec][k] = null;
+    const clone = JSON.parse(JSON.stringify(payload));
+    ["fermentacao", "destilacao"].forEach((blk) => {
+      if (clone[blk]) {
+        Object.keys(clone[blk]).forEach((k) => {
+          if (k.endsWith("_media_dia")) clone[blk][k] = null;
         });
       }
     });
-    if (Array.isArray(copy.comparativo)) {
-      copy.comparativo.forEach((row) => {
-        row.media_dia_07h = null;
+    if (Array.isArray(clone.comparativo)) {
+      clone.comparativo.forEach((r) => {
+        r.media_dia_07h = null;
       });
     }
-    return copy;
+    return clone;
   }
 
-  async function syncFeed() {
-    const syncEl = document.getElementById("od-sync-label");
-    const diaOp = getDiaOp07h();
+  async function syncAll() {
+    const statusEl = document.getElementById("od-live-status");
+    const diaOp = diaOp07h();
 
     const cachedRaw = localStorage.getItem(CACHE_KEY);
     if (cachedRaw) {
       try {
-        const cached = JSON.parse(cachedRaw);
-        const data =
-          cached.dia_operacional_07h === diaOp
-            ? cached.payload
-            : clearDailyAveragesIfNewDay(cached.payload, diaOp);
-        renderUI(data);
+        const c = JSON.parse(cachedRaw);
+        renderAllScreens(c.dia_07h === diaOp ? c.data : resetDailyOnNewCycle(c.data));
       } catch (_) {}
     }
 
     if (!navigator.onLine) {
-      syncEl.textContent = `Offline • Dia 07h: ${diaOp}`;
+      statusEl.textContent = `Offline • Dia 07h: ${diaOp}`;
       return;
     }
 
     try {
-      const resp = await fetch(`${LAB_FEED_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const resp = await fetch(`${FEED_URL}?t=${Date.now()}`, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const fresh = await resp.json();
 
       localStorage.setItem(
         CACHE_KEY,
         JSON.stringify({
-          dia_operacional_07h: diaOp,
-          salvo_em: new Date().toISOString(),
-          payload: fresh,
+          dia_07h: diaOp,
+          saved_at: new Date().toISOString(),
+          data: fresh,
         })
       );
 
-      renderUI(fresh);
+      renderAllScreens(fresh);
       const hr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      syncEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
+      statusEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
     } catch (_) {
-      syncEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
+      statusEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
     }
   }
 
-  applyTabVisibility("fermentacao");
-  startAutoRotate();
-  syncFeed();
-  setInterval(syncFeed, 120000);
+  showScreen(0);
+  restartRotationTimer();
+  syncAll();
+  setInterval(syncAll, 120000);
 })();
 </script>
 </body>
