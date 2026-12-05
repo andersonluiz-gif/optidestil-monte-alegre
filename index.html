@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — MONITOR 40"+ (3 TELAS EM GIRO 30S + SEM BARRA INFERIOR POLUÍDA) -->
+<!-- OPTIDESTIL — MONITOR 40"+ (RESPIRO EM AVISOS + 3ª TELA PADRONIZADA + GIRO 30S) -->
 <section id="optidestil-process-screens" class="od-tv-stage" aria-label="Monitor OptiDestil 40+">
   <style>
     .od-tv-stage {
@@ -1375,8 +1375,8 @@ if ('serviceWorker' in navigator) {
       box-sizing: border-box;
       width: 100%;
       min-height: calc(100vh - 20px);
-      margin: 10px 0 0 0;
-      padding: 18px 20px 24px 20px;
+      margin: 12px 0 0 0;
+      padding: 20px 22px 28px 22px;
       background: radial-gradient(circle at top right, #121e33 0%, var(--bg-0) 68%);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -1384,7 +1384,7 @@ if ('serviceWorker' in navigator) {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 20px;
     }
 
     .od-tv-stage:fullscreen,
@@ -1394,7 +1394,7 @@ if ('serviceWorker' in navigator) {
       min-height: 100vh;
       margin: 0;
       border-radius: 0;
-      padding: 24px 28px;
+      padding: 24px 30px;
       overflow-y: auto;
     }
 
@@ -1484,13 +1484,14 @@ if ('serviceWorker' in navigator) {
     .od-tv-banner {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 10px;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 22px; /* Respiro claro separando a barra dos cartões */
+      border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--bg-1);
       font-size: 14px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .od-tv-banner.st-crit {
@@ -1527,7 +1528,7 @@ if ('serviceWorker' in navigator) {
     .od-tv-grid3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
 
     @media (max-width: 1080px) {
@@ -1547,7 +1548,7 @@ if ('serviceWorker' in navigator) {
       border: 1px solid var(--line);
       border-top: 3px solid var(--cyan);
       border-radius: 12px;
-      padding: 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1665,15 +1666,15 @@ if ('serviceWorker' in navigator) {
       margin: 0;
     }
 
-    /* 3ª Tela: Setpoints Principais & Qualidade Prevista (2º print em grade limpa) */
+    /* 3ª Tela padronizada para TV/Monitor 40"+: Coriolis + 2x2 Vazão e Pressão Coluna A */
     .od-sp-wrap {
       background: var(--bg-1);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .od-sp-top {
@@ -1694,6 +1695,19 @@ if ('serviceWorker' in navigator) {
       font-weight: 700;
     }
 
+    .od-sp-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.95fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1120px) {
+      .od-sp-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .od-sp-box {
       background: var(--bg-2);
       border: 1px solid var(--line);
@@ -1701,7 +1715,9 @@ if ('serviceWorker' in navigator) {
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .od-sp-box-head {
@@ -1709,8 +1725,8 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       color: #cbd5e1;
       text-transform: uppercase;
     }
@@ -1722,13 +1738,14 @@ if ('serviceWorker' in navigator) {
       border-radius: 6px;
       padding: 3px 9px;
       font-size: 11px;
+      white-space: nowrap;
     }
 
     .od-sp-display {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
+      gap: 10px;
       background: #080d16;
       border: 1px solid #1e2c42;
       border-radius: 8px;
@@ -1737,7 +1754,7 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-sp-val {
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 800;
       color: var(--cyan);
       line-height: 1.05;
@@ -1761,7 +1778,7 @@ if ('serviceWorker' in navigator) {
       display: flex;
       justify-content: space-between;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -1772,7 +1789,7 @@ if ('serviceWorker' in navigator) {
       gap: 14px;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 680px) {
       .od-sp-grid2 {
         grid-template-columns: 1fr;
       }
@@ -1823,7 +1840,7 @@ if ('serviceWorker' in navigator) {
     <div id="od-dest-list" class="od-tv-grid3"></div>
   </div>
 
-  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A -->
+  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A (PADRONIZADA) -->
   <div id="od-pnl-2" style="display:none;">
     <div class="od-sp-wrap">
       <div class="od-sp-top">
@@ -1831,82 +1848,84 @@ if ('serviceWorker' in navigator) {
         <span class="od-sp-ok">NORMAL • Pressão Plena</span>
       </div>
 
-      <div class="od-sp-box">
-        <div class="od-sp-box-head">
-          <span>Medidor Coriolis • Qualidade Ótima Prevista</span>
-          <span class="od-sp-tag" id="od-tag-gl">VINHO NOMINAL</span>
-        </div>
-        <div class="od-sp-display">
-          <span class="od-sp-val" id="od-val-coriolis">100.000</span>
-          <span style="color:#94a3b8;font-size:14px;font-weight:700;">°INPM (Anidro)</span>
-        </div>
-        <div class="od-sp-bar"><i style="width:90%;"></i></div>
-        <div class="od-sp-foot">
-          <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
-          <span style="color:#4ade80;" id="od-val-carga">Carga Total: 10.94 m³/h EtOH</span>
-        </div>
-      </div>
-
-      <div class="od-sp-grid2">
+      <div class="od-sp-layout">
         <div class="od-sp-box">
           <div class="od-sp-box-head">
-            <span>AP1 • Vazão Vinho</span>
-            <span class="od-sp-tag">TETO 96</span>
+            <span>Medidor Coriolis • Qualidade Ótima Prevista</span>
+            <span class="od-sp-tag" id="od-tag-gl">VINHO NOMINAL</span>
           </div>
           <div class="od-sp-display">
-            <span class="od-sp-val" id="od-val-ap1-v">91.4</span>
-            <span style="color:#94a3b8;font-size:14px;font-weight:700;">m³/h</span>
+            <span class="od-sp-val" id="od-val-coriolis">100.000</span>
+            <span style="color:#94a3b8;font-size:13px;font-weight:700;">°INPM (Anidro)</span>
           </div>
-          <div class="od-sp-bar"><i style="width:78%;"></i></div>
+          <div class="od-sp-bar"><i style="width:90%;"></i></div>
           <div class="od-sp-foot">
-            <span style="color:#fb923c;">87.4 – 95.4</span>
-            <span style="color:#4ade80;" id="od-val-ap1-e">6.95 EtOH</span>
+            <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
+            <span style="color:#4ade80;" id="od-val-carga">Carga Total: 10.94 m³/h EtOH</span>
           </div>
         </div>
 
-        <div class="od-sp-box">
-          <div class="od-sp-box-head">
-            <span>AP2 • Vazão Vinho</span>
-            <span class="od-sp-tag">TETO 56</span>
+        <div class="od-sp-grid2">
+          <div class="od-sp-box">
+            <div class="od-sp-box-head">
+              <span>AP1 • Vazão Vinho</span>
+              <span class="od-sp-tag">TETO 96</span>
+            </div>
+            <div class="od-sp-display">
+              <span class="od-sp-val" id="od-val-ap1-v">91.4</span>
+              <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+            </div>
+            <div class="od-sp-bar"><i style="width:78%;"></i></div>
+            <div class="od-sp-foot">
+              <span style="color:#fb923c;">87.4 – 95.4</span>
+              <span style="color:#4ade80;" id="od-val-ap1-e">6.95 EtOH</span>
+            </div>
           </div>
-          <div class="od-sp-display">
-            <span class="od-sp-val" id="od-val-ap2-v">52.6</span>
-            <span style="color:#94a3b8;font-size:14px;font-weight:700;">m³/h</span>
-          </div>
-          <div class="od-sp-bar"><i style="width:74%;"></i></div>
-          <div class="od-sp-foot">
-            <span style="color:#fb923c;">50.6 – 54.6</span>
-            <span style="color:#4ade80;" id="od-val-ap2-e">4.00 EtOH</span>
-          </div>
-        </div>
 
-        <div class="od-sp-box">
-          <div class="od-sp-box-head">
-            <span>AP1 • Press. Coluna A</span>
-            <span class="od-sp-tag">AUTO</span>
+          <div class="od-sp-box">
+            <div class="od-sp-box-head">
+              <span>AP2 • Vazão Vinho</span>
+              <span class="od-sp-tag">TETO 56</span>
+            </div>
+            <div class="od-sp-display">
+              <span class="od-sp-val" id="od-val-ap2-v">52.6</span>
+              <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+            </div>
+            <div class="od-sp-bar"><i style="width:74%;"></i></div>
+            <div class="od-sp-foot">
+              <span style="color:#fb923c;">50.6 – 54.6</span>
+              <span style="color:#4ade80;" id="od-val-ap2-e">4.00 EtOH</span>
+            </div>
           </div>
-          <div class="od-sp-display">
-            <span class="od-sp-val" id="od-val-ap1-p">5.92</span>
-            <span style="color:#94a3b8;font-size:14px;font-weight:700;">mca</span>
-          </div>
-          <div class="od-sp-foot">
-            <span style="color:#fb923c;">5.80 – 6.05</span>
-            <span style="color:#4ade80;">C-14 ≤ 73,8 °C</span>
-          </div>
-        </div>
 
-        <div class="od-sp-box">
-          <div class="od-sp-box-head">
-            <span>AP2 • Press. Coluna A</span>
-            <span class="od-sp-tag">AUTO</span>
+          <div class="od-sp-box">
+            <div class="od-sp-box-head">
+              <span>AP1 • Press. Coluna A</span>
+              <span class="od-sp-tag">AUTO</span>
+            </div>
+            <div class="od-sp-display">
+              <span class="od-sp-val" id="od-val-ap1-p">5.92</span>
+              <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+            </div>
+            <div class="od-sp-foot">
+              <span style="color:#fb923c;">5.80 – 6.05</span>
+              <span style="color:#4ade80;">C-14 ≤ 73,8 °C</span>
+            </div>
           </div>
-          <div class="od-sp-display">
-            <span class="od-sp-val" id="od-val-ap2-p">3.05</span>
-            <span style="color:#94a3b8;font-size:14px;font-weight:700;">mca</span>
-          </div>
-          <div class="od-sp-foot">
-            <span style="color:#fb923c;">2.95 – 3.15</span>
-            <span style="color:#4ade80;">A16 ≥ 101,2 °C</span>
+
+          <div class="od-sp-box">
+            <div class="od-sp-box-head">
+              <span>AP2 • Press. Coluna A</span>
+              <span class="od-sp-tag">AUTO</span>
+            </div>
+            <div class="od-sp-display">
+              <span class="od-sp-val" id="od-val-ap2-p">3.05</span>
+              <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+            </div>
+            <div class="od-sp-foot">
+              <span style="color:#fb923c;">2.95 – 3.15</span>
+              <span style="color:#4ade80;">A16 ≥ 101,2 °C</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1918,15 +1937,14 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv_40plus_v1";
+  const CACHE_KEY = "optidestil_tv_40plus_v2";
   const FATOR_EST = 0.6475;
-  const GIRO_MS = 30000; // 30 segundos entre as 3 telas
+  const GIRO_MS = 30000;
 
   let idxTela = 0;
   let giroAtivo = true;
   let giroTimer = null;
 
-  // Oculta barra inferior fixa de avisos que polui a tela exposta
   function limparBarrasInferiores() {
     document.querySelectorAll("div, section, footer, aside").forEach((el) => {
       if (el.closest("#optidestil-process-screens")) return;
@@ -2028,7 +2046,6 @@ if ('serviceWorker' in navigator) {
     const d = payload?.destilacao || {};
     const m = (k) => comp.find((x) => x.chave === k) || {};
 
-    // Mosto Alimentação
     const maBrix = m("mosto_alimentacao_brix_pct");
     const maPol = m("mosto_alimentacao_pol_pct");
     const maPur = m("mosto_alimentacao_pureza");
@@ -2039,7 +2056,6 @@ if ('serviceWorker' in navigator) {
     const artUlt = toNum(f.mosto_alimentacao_art_ultimo) ?? toNum(maArt.ultimo_lab) ?? toNum(maArt.boletim_dia);
     const artMed = toNum(f.mosto_alimentacao_art_media_dia) ?? toNum(maArt.media_dia_07h);
 
-    // Mosto Fermentado
     const mfFerm = m("mosto_fermentado_pct_fermento_pct");
     const mfAc = m("mosto_fermentado_acidez_sulfurica_g_l");
     const mfPh = m("mosto_fermentado_ph");
@@ -2050,7 +2066,6 @@ if ('serviceWorker' in navigator) {
     const mfGlUlt = toNum(f.mosto_fermentado_gl_ultimo) ?? toNum(mfGl.ultimo_lab) ?? toNum(mfGl.boletim_dia);
     const mfGlMed = toNum(f.mosto_fermentado_gl_media_dia) ?? toNum(mfGl.media_dia_07h);
 
-    // Vinho
     const vFerm = m("vinho_pct_fermento_pct");
     const vGl = m("vinho_ogl_gl");
     const vAc = m("vinho_acidez_sulfurica_g_l");
@@ -2060,20 +2075,17 @@ if ('serviceWorker' in navigator) {
     const glRef = vinhoGlUlt ?? mfGlUlt;
     const glRefMed = vinhoGlMed ?? mfGlMed;
 
-    // Leite Puro
     const lpFerm = m("leite_puro_pct_fermento_pct");
     const lpPh = m("leite_puro_ph_mg_kg");
     const lpBrix = m("leite_puro_brix_pct");
     const lpGl = m("leite_puro_ogl_gl");
 
-    // Leite Tratado
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
     const ltViab = m("leite_tratado_viabilidade_celular_pct");
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
 
-    // Eficiência Estequiométrica (0,6475)
     const efUlt =
       toNum(f.eficiencia_estequiometrica_ultima) ??
       (vinhoGlUlt !== null && artUlt !== null && artUlt > 0
@@ -2172,7 +2184,6 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2249,7 +2260,6 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Tela 3: Vazão Vinho & Pressão Coluna A atualizada pelo °GL
     const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
     const ap1V = (91.4 * fatorGl).toFixed(1);
     const ap2V = (52.6 * fatorGl).toFixed(1);
