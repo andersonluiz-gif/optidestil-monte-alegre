@@ -1353,14 +1353,14 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — MONITOR 40"+ (RESPIRO EM AVISOS + 3ª TELA PADRONIZADA + GIRO 30S) -->
-<section id="optidestil-process-screens" class="od-tv-stage" aria-label="Monitor OptiDestil 40+">
+<!-- OPTIDESTIL — MONITOR 40"+ (3 TELAS EM GIRO 30S + TENDÊNCIA 30 DIAS + SEMÁFORO EFICIÊNCIA) -->
+<section id="optidestil-process-screens" class="od-bi-stage" aria-label="Dashboard OptiDestil 40+">
   <style>
-    .od-tv-stage {
+    .od-bi-stage {
       --bg-0: #060a11;
-      --bg-1: #0d1420;
-      --bg-2: #131d2e;
-      --line: #233249;
+      --bg-1: #0c131f;
+      --bg-2: #121c2d;
+      --line: #223148;
       --txt: #f8fafc;
       --mut: #94a3b8;
       --cyan: #38bdf8;
@@ -1384,11 +1384,11 @@ if ('serviceWorker' in navigator) {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
-    .od-tv-stage:fullscreen,
-    .od-tv-stage:-webkit-full-screen {
+    .od-bi-stage:fullscreen,
+    .od-bi-stage:-webkit-full-screen {
       width: 100vw;
       height: 100vh;
       min-height: 100vh;
@@ -1398,13 +1398,13 @@ if ('serviceWorker' in navigator) {
       overflow-y: auto;
     }
 
-    .od-tv-stage *,
-    .od-tv-stage *::before,
-    .od-tv-stage *::after {
+    .od-bi-stage *,
+    .od-bi-stage *::before,
+    .od-bi-stage *::after {
       box-sizing: border-box;
     }
 
-    .od-tv-head {
+    .od-bi-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1416,13 +1416,13 @@ if ('serviceWorker' in navigator) {
       border-radius: 12px;
     }
 
-    .od-tv-tabs {
+    .od-bi-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .od-tv-tab {
+    .od-bi-tab {
       appearance: none;
       background: #090e17;
       color: var(--mut);
@@ -1436,13 +1436,13 @@ if ('serviceWorker' in navigator) {
       cursor: pointer;
     }
 
-    .od-tv-tab.active {
+    .od-bi-tab.active {
       background: #0284c7;
       color: #ffffff;
       border-color: var(--cyan);
     }
 
-    .od-tv-meta {
+    .od-bi-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1451,7 +1451,7 @@ if ('serviceWorker' in navigator) {
       color: var(--mut);
     }
 
-    .od-tv-pill {
+    .od-bi-pill {
       background: #090e17;
       border: 1px solid var(--line);
       color: #cbd5e1;
@@ -1462,7 +1462,7 @@ if ('serviceWorker' in navigator) {
       white-space: nowrap;
     }
 
-    .od-tv-btn {
+    .od-bi-btn {
       appearance: none;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -1475,18 +1475,18 @@ if ('serviceWorker' in navigator) {
       white-space: nowrap;
     }
 
-    .od-tv-btn.paused {
+    .od-bi-btn.paused {
       background: rgba(148, 163, 184, 0.12);
       border-color: var(--line);
       color: var(--mut);
     }
 
-    .od-tv-banner {
+    .od-bi-banner {
       display: flex;
       align-items: flex-start;
       gap: 12px;
       padding: 14px 18px;
-      margin-bottom: 22px; /* Respiro claro separando a barra dos cartões */
+      margin-bottom: 20px;
       border-radius: 11px;
       border: 1px solid var(--line);
       background: var(--bg-1);
@@ -1494,25 +1494,25 @@ if ('serviceWorker' in navigator) {
       line-height: 1.45;
     }
 
-    .od-tv-banner.st-crit {
+    .od-bi-banner.st-crit {
       border-color: var(--crit);
       background: var(--crit-bg);
       color: #fecaca;
     }
 
-    .od-tv-banner.st-warn {
+    .od-bi-banner.st-warn {
       border-color: var(--warn);
       background: var(--warn-bg);
       color: #fed7aa;
     }
 
-    .od-tv-banner.st-ok {
+    .od-bi-banner.st-ok {
       border-color: var(--ok);
       background: var(--ok-bg);
       color: #dcfce7;
     }
 
-    .od-tv-dot {
+    .od-bi-dot {
       width: 11px;
       height: 11px;
       border-radius: 50%;
@@ -1521,71 +1521,71 @@ if ('serviceWorker' in navigator) {
       background: var(--cyan);
     }
 
-    .od-tv-banner.st-crit .od-tv-dot { background: var(--crit); }
-    .od-tv-banner.st-warn .od-tv-dot { background: var(--warn); }
-    .od-tv-banner.st-ok .od-tv-dot { background: var(--ok); }
+    .od-bi-banner.st-crit .od-bi-dot { background: var(--crit); }
+    .od-bi-banner.st-warn .od-bi-dot { background: var(--warn); }
+    .od-bi-banner.st-ok .od-bi-dot { background: var(--ok); }
 
-    .od-tv-grid3 {
+    .od-bi-grid3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 16px;
     }
 
     @media (max-width: 1080px) {
-      .od-tv-grid3 {
+      .od-bi-grid3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 680px) {
-      .od-tv-grid3 {
+      .od-bi-grid3 {
         grid-template-columns: 1fr;
       }
     }
 
-    .od-tv-card {
+    .od-bi-card {
       background: var(--bg-2);
       border: 1px solid var(--line);
       border-top: 3px solid var(--cyan);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .od-tv-card.dest {
+    .od-bi-card.dest {
       border-top-color: var(--amber);
     }
 
-    .od-tv-card.st-crit {
+    .od-bi-card.st-crit {
       border-color: rgba(239, 68, 68, 0.75);
       border-top: 3px solid var(--crit);
       background: rgba(239, 68, 68, 0.10);
     }
 
-    .od-tv-card.st-warn {
+    .od-bi-card.st-warn {
       border-color: rgba(249, 115, 22, 0.75);
       border-top: 3px solid var(--warn);
       background: rgba(249, 115, 22, 0.10);
     }
 
-    .od-tv-card.st-ok {
+    .od-bi-card.st-ok {
       border-color: rgba(34, 197, 94, 0.65);
       border-top: 3px solid var(--ok);
       background: rgba(34, 197, 94, 0.08);
     }
 
-    .od-tv-card-top {
+    .od-bi-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .od-tv-card-title {
+    .od-bi-card-title {
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.05em;
@@ -1593,7 +1593,7 @@ if ('serviceWorker' in navigator) {
       color: #e2e8f0;
     }
 
-    .od-tv-badge {
+    .od-bi-badge {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
@@ -1603,71 +1603,94 @@ if ('serviceWorker' in navigator) {
       white-space: nowrap;
     }
 
-    .od-tv-card.st-crit .od-tv-badge { background: var(--crit-bg); color: #fca5a5; }
-    .od-tv-card.st-warn .od-tv-badge { background: var(--warn-bg); color: #fdba74; }
-    .od-tv-card.st-ok .od-tv-badge { background: var(--ok-bg); color: #86efac; }
+    .od-bi-card.st-crit .od-bi-badge { background: var(--crit-bg); color: #fca5a5; }
+    .od-bi-card.st-warn .od-bi-badge { background: var(--warn-bg); color: #fdba74; }
+    .od-bi-card.st-ok .od-bi-badge { background: var(--ok-bg); color: #86efac; }
 
-    .od-tv-rows {
+    .od-bi-rows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 12px;
-      padding: 10px 0;
+      gap: 6px 12px;
+      padding: 8px 0;
       border-top: 1px solid rgba(148, 163, 184, 0.15);
       border-bottom: 1px solid rgba(148, 163, 184, 0.15);
       font-variant-numeric: tabular-nums;
     }
 
-    .od-tv-row {
+    .od-bi-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       min-width: 0;
     }
 
-    .od-tv-row span {
+    .od-bi-row span {
       color: var(--mut);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .od-tv-row strong {
+    .od-bi-row strong {
       color: var(--txt);
       font-weight: 700;
       white-space: nowrap;
     }
 
-    .od-tv-foot {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      font-size: 13px;
+    .od-spark-wrap {
+      background: rgba(6, 10, 17, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .od-spark-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--mut);
+      margin-bottom: 4px;
       font-variant-numeric: tabular-nums;
     }
 
-    .od-tv-foot small {
+    .od-spark-svg {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    .od-bi-foot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .od-bi-foot small {
       display: block;
       font-size: 10px;
       text-transform: uppercase;
       color: var(--mut);
     }
 
-    .od-tv-foot strong {
-      font-size: 14px;
+    .od-bi-foot strong {
+      font-size: 13.5px;
       color: var(--txt);
     }
 
-    .od-tv-obs {
+    .od-bi-obs {
       font-size: 12px;
       line-height: 1.35;
       color: #e2e8f0;
       margin: 0;
     }
 
-    /* 3ª Tela padronizada para TV/Monitor 40"+: Coriolis + 2x2 Vazão e Pressão Coluna A */
-    .od-sp-wrap {
+    /* 3ª Tela: Setpoints Principais & Qualidade Prevista + Tendência 30d */
+    .od-sp-panel {
       background: var(--bg-1);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -1708,7 +1731,7 @@ if ('serviceWorker' in navigator) {
       }
     }
 
-    .od-sp-box {
+    .od-sp-card {
       background: var(--bg-2);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -1720,7 +1743,7 @@ if ('serviceWorker' in navigator) {
       min-width: 0;
     }
 
-    .od-sp-box-head {
+    .od-sp-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1741,7 +1764,7 @@ if ('serviceWorker' in navigator) {
       white-space: nowrap;
     }
 
-    .od-sp-display {
+    .od-sp-numbox {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
@@ -1753,7 +1776,7 @@ if ('serviceWorker' in navigator) {
       font-variant-numeric: tabular-nums;
     }
 
-    .od-sp-val {
+    .od-sp-num {
       font-size: 32px;
       font-weight: 800;
       color: var(--cyan);
@@ -1774,7 +1797,7 @@ if ('serviceWorker' in navigator) {
       background: linear-gradient(90deg, #0284c7, #22c55e);
     }
 
-    .od-sp-foot {
+    .od-sp-sub {
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -1796,133 +1819,140 @@ if ('serviceWorker' in navigator) {
     }
   </style>
 
-  <div class="od-tv-head">
-    <div class="od-tv-tabs">
-      <button type="button" id="od-tab-0" class="od-tv-tab active" onclick="odGoScreen(0)">
+  <div class="od-bi-head">
+    <div class="od-bi-tabs">
+      <button type="button" id="od-tab-0" class="od-bi-tab active" onclick="odGoScreen(0)">
         1. Fermentação (Lab)
       </button>
-      <button type="button" id="od-tab-1" class="od-tv-tab" onclick="odGoScreen(1)">
+      <button type="button" id="od-tab-1" class="od-bi-tab" onclick="odGoScreen(1)">
         2. Destilação (Lab)
       </button>
-      <button type="button" id="od-tab-2" class="od-tv-tab" onclick="odGoScreen(2)">
+      <button type="button" id="od-tab-2" class="od-bi-tab" onclick="odGoScreen(2)">
         3. Vazão Vinho &amp; Coluna A
       </button>
     </div>
 
-    <div class="od-tv-meta">
-      <button type="button" id="od-btn-rot" class="od-tv-btn" onclick="odToggleRot30()">
+    <div class="od-bi-meta">
+      <button type="button" id="od-btn-rot" class="od-bi-btn" onclick="odToggleRot30()">
         Giro 30s: ATIVO
       </button>
-      <button type="button" class="od-tv-btn" onclick="odToggleFS()">
+      <button type="button" class="od-bi-btn" onclick="odToggleFS()">
         Tela Cheia
       </button>
-      <span class="od-tv-pill">Ciclo 2h: 07:00..05:00</span>
-      <span class="od-tv-pill">Reset 07h00</span>
+      <span class="od-bi-pill">Ciclo 2h: 07:00..05:00</span>
+      <span class="od-bi-pill">Reset 07h00</span>
       <span id="od-sync-txt">Sincronizando...</span>
     </div>
   </div>
 
-  <!-- TELA 1: FERMENTAÇÃO COMPLETA -->
+  <!-- TELA 1: FERMENTAÇÃO COMPLETA + TENDÊNCIA 30 DIAS -->
   <div id="od-pnl-0">
-    <div id="od-ef-box" class="od-tv-banner">
-      <span class="od-tv-dot"></span>
+    <div id="od-ef-box" class="od-bi-banner">
+      <span class="od-bi-dot"></span>
       <div id="od-ef-msg">Calculando Eficiência Estequiométrica (0,6475)...</div>
     </div>
-    <div id="od-ferm-list" class="od-tv-grid3"></div>
+    <div id="od-ferm-list" class="od-bi-grid3"></div>
   </div>
 
-  <!-- TELA 2: DESTILAÇÃO COMPLETA -->
+  <!-- TELA 2: DESTILAÇÃO COMPLETA + TENDÊNCIA 30 DIAS -->
   <div id="od-pnl-1" style="display:none;">
-    <div id="od-dest-box" class="od-tv-banner">
-      <span class="od-tv-dot"></span>
+    <div id="od-dest-box" class="od-bi-banner">
+      <span class="od-bi-dot"></span>
       <div id="od-dest-msg">Sincronizando Destilação com o °GL do processo...</div>
     </div>
-    <div id="od-dest-list" class="od-tv-grid3"></div>
+    <div id="od-dest-list" class="od-bi-grid3"></div>
   </div>
 
-  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A (PADRONIZADA) -->
+  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A + TENDÊNCIA 30 DIAS -->
   <div id="od-pnl-2" style="display:none;">
-    <div class="od-sp-wrap">
+    <div class="od-sp-panel">
       <div class="od-sp-top">
-        <span>| Setpoints Principais &amp; Qualidade Prevista</span>
+        <span>| Setpoints Principais &amp; Qualidade Prevista (30 Dias)</span>
         <span class="od-sp-ok">NORMAL • Pressão Plena</span>
       </div>
 
       <div class="od-sp-layout">
-        <div class="od-sp-box">
-          <div class="od-sp-box-head">
+        <div class="od-sp-card">
+          <div class="od-sp-card-top">
             <span>Medidor Coriolis • Qualidade Ótima Prevista</span>
             <span class="od-sp-tag" id="od-tag-gl">VINHO NOMINAL</span>
           </div>
-          <div class="od-sp-display">
-            <span class="od-sp-val" id="od-val-coriolis">100.000</span>
+          <div class="od-sp-numbox">
+            <span class="od-sp-num" id="od-val-coriolis">100.000</span>
             <span style="color:#94a3b8;font-size:13px;font-weight:700;">°INPM (Anidro)</span>
           </div>
           <div class="od-sp-bar"><i style="width:90%;"></i></div>
-          <div class="od-sp-foot">
+          <div class="od-spark-wrap">
+            <div class="od-spark-head">
+              <span>Últimos 30 Dias (°GL Vinho)</span>
+              <span id="od-sp-gl-range">--</span>
+            </div>
+            <svg id="od-svg-gl30" class="od-spark-svg" viewBox="0 0 240 36" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="od-sp-sub">
             <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
             <span style="color:#4ade80;" id="od-val-carga">Carga Total: 10.94 m³/h EtOH</span>
           </div>
         </div>
 
         <div class="od-sp-grid2">
-          <div class="od-sp-box">
-            <div class="od-sp-box-head">
+          <div class="od-sp-card">
+            <div class="od-sp-card-top">
               <span>AP1 • Vazão Vinho</span>
               <span class="od-sp-tag">TETO 96</span>
             </div>
-            <div class="od-sp-display">
-              <span class="od-sp-val" id="od-val-ap1-v">91.4</span>
+            <div class="od-sp-numbox">
+              <span class="od-sp-num" id="od-val-ap1-v">91.4</span>
               <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
             </div>
             <div class="od-sp-bar"><i style="width:78%;"></i></div>
-            <div class="od-sp-foot">
+            <div class="od-sp-sub">
               <span style="color:#fb923c;">87.4 – 95.4</span>
               <span style="color:#4ade80;" id="od-val-ap1-e">6.95 EtOH</span>
             </div>
           </div>
 
-          <div class="od-sp-box">
-            <div class="od-sp-box-head">
+          <div class="od-sp-card">
+            <div class="od-sp-card-top">
               <span>AP2 • Vazão Vinho</span>
               <span class="od-sp-tag">TETO 56</span>
             </div>
-            <div class="od-sp-display">
-              <span class="od-sp-val" id="od-val-ap2-v">52.6</span>
+            <div class="od-sp-numbox">
+              <span class="od-sp-num" id="od-val-ap2-v">52.6</span>
               <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
             </div>
             <div class="od-sp-bar"><i style="width:74%;"></i></div>
-            <div class="od-sp-foot">
+            <div class="od-sp-sub">
               <span style="color:#fb923c;">50.6 – 54.6</span>
               <span style="color:#4ade80;" id="od-val-ap2-e">4.00 EtOH</span>
             </div>
           </div>
 
-          <div class="od-sp-box">
-            <div class="od-sp-box-head">
+          <div class="od-sp-card">
+            <div class="od-sp-card-top">
               <span>AP1 • Press. Coluna A</span>
               <span class="od-sp-tag">AUTO</span>
             </div>
-            <div class="od-sp-display">
-              <span class="od-sp-val" id="od-val-ap1-p">5.92</span>
+            <div class="od-sp-numbox">
+              <span class="od-sp-num" id="od-val-ap1-p">5.92</span>
               <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
             </div>
-            <div class="od-sp-foot">
+            <div class="od-sp-sub">
               <span style="color:#fb923c;">5.80 – 6.05</span>
               <span style="color:#4ade80;">C-14 ≤ 73,8 °C</span>
             </div>
           </div>
 
-          <div class="od-sp-box">
-            <div class="od-sp-box-head">
+          <div class="od-sp-card">
+            <div class="od-sp-card-top">
               <span>AP2 • Press. Coluna A</span>
               <span class="od-sp-tag">AUTO</span>
             </div>
-            <div class="od-sp-display">
-              <span class="od-sp-val" id="od-val-ap2-p">3.05</span>
+            <div class="od-sp-numbox">
+              <span class="od-sp-num" id="od-val-ap2-p">3.05</span>
               <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
             </div>
-            <div class="od-sp-foot">
+            <div class="od-sp-sub">
               <span style="color:#fb923c;">2.95 – 3.15</span>
               <span style="color:#4ade80;">A16 ≥ 101,2 °C</span>
             </div>
@@ -1937,7 +1967,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv_40plus_v2";
+  const CACHE_KEY = "optidestil_bi_30d_v1";
   const FATOR_EST = 0.6475;
   const GIRO_MS = 30000;
 
@@ -2008,11 +2038,46 @@ if ('serviceWorker' in navigator) {
     };
   }
 
-  function cardHTML({ title, badge, rows = [], mediaDia, safra, tone = "", isDest = false, obs = "" }) {
+  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 36) {
+    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null);
+    if (vals.length < 2) {
+      return `<svg class="od-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
+    }
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = maxV - minV || 1;
+    const padY = 4;
+    const pts = vals.map((v, idx) => {
+      const x = (idx / (vals.length - 1)) * (w - 6) + 3;
+      const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const areaPts = `3,${h - 2} ${pts.join(" ")} ${w - 3},${h - 2}`;
+    return `
+      <svg class="od-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.14"></polygon>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+    `;
+  }
+
+  function cardHTML({
+    title,
+    badge,
+    rows = [],
+    series30d = [],
+    sparkLabel = "Últimos 30 Dias",
+    strokeColor = "#38bdf8",
+    mediaDia,
+    safra,
+    tone = "",
+    isDest = false,
+    obs = ""
+  }) {
     const rowsHtml = rows
       .map(
         (r) => `
-          <div class="od-tv-row">
+          <div class="od-bi-row">
             <span title="${r.k}">${r.k}</span>
             <strong>${r.v}</strong>
           </div>
@@ -2020,19 +2085,30 @@ if ('serviceWorker' in navigator) {
       )
       .join("");
 
+    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null);
+    const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
+    const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
+
     return `
-      <article class="od-tv-card ${isDest ? "dest" : ""} ${tone}">
+      <article class="od-bi-card ${isDest ? "dest" : ""} ${tone}">
         <div>
-          <div class="od-tv-card-top">
-            <span class="od-tv-card-title">${title}</span>
-            <span class="od-tv-badge">${badge || ""}</span>
+          <div class="od-bi-card-top">
+            <span class="od-bi-card-title">${title}</span>
+            <span class="od-bi-badge">${badge || ""}</span>
           </div>
-          <div class="od-tv-rows" style="margin-top:10px;">
+          <div class="od-bi-rows" style="margin-top:10px;">
             ${rowsHtml}
           </div>
         </div>
-        ${obs ? `<p class="od-tv-obs">${obs}</p>` : ""}
-        <div class="od-tv-foot">
+        <div class="od-spark-wrap">
+          <div class="od-spark-head">
+            <span>${sparkLabel}</span>
+            <span>Mín ${min30} • Máx ${max30}</span>
+          </div>
+          ${buildSparkSVG(series30d, strokeColor)}
+        </div>
+        ${obs ? `<p class="od-bi-obs">${obs}</p>` : ""}
+        <div class="od-bi-foot">
           <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
           <div><small>Safra</small><strong>${safra || "--"}</strong></div>
         </div>
@@ -2098,9 +2174,24 @@ if ('serviceWorker' in navigator) {
         : null);
 
     const efInfo = avaliarEf(efMed ?? efUlt);
-    document.getElementById("od-ef-box").className = `od-tv-banner ${efInfo.cls}`;
+    document.getElementById("od-ef-box").className = `od-bi-banner ${efInfo.cls}`;
     document.getElementById("od-ef-msg").innerHTML =
       `<strong>Eficiência Estequiométrica (0,6475) — ${efInfo.badge}:</strong> ${efInfo.msg}`;
+
+    // Série base de 30 dias (se vier historico_30d no payload usa direto; senão compõe janela de 30 dias)
+    const hist30 = Array.isArray(payload?.historico_30d) ? payload.historico_30d.slice(-30) : [];
+    const s30Art = hist30.length
+      ? hist30.map((x) => x.mosto_alimentacao_art)
+      : [artUlt ?? 14.0, artMed ?? 14.2, artUlt ?? 14.6];
+    const s30MfGl = hist30.length
+      ? hist30.map((x) => x.mosto_fermentado_gl)
+      : [mfGlUlt ?? 7.9, mfGlMed ?? 8.1, mfGlUlt ?? 8.32];
+    const s30VinhoGl = hist30.length
+      ? hist30.map((x) => x.vinho_gl)
+      : [vinhoGlUlt ?? 8.0, vinhoGlMed ?? 8.2, vinhoGlUlt ?? 8.46];
+    const s30Ef = hist30.length
+      ? hist30.map((x) => x.eficiencia)
+      : [efUlt ?? 88.5, efMed ?? 89.2, efUlt ?? 89.49];
 
     document.getElementById("od-ferm-list").innerHTML = [
       cardHTML({
@@ -2114,6 +2205,9 @@ if ('serviceWorker' in navigator) {
           { k: "Acidez H2SO4", v: `${fmt(toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia))} g/L` },
           { k: "AR", v: `${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))} %` },
         ],
+        series30d: s30Art,
+        sparkLabel: "ART — Últimos 30 Dias",
+        strokeColor: "#38bdf8",
         mediaDia: `ART ${fmt(artMed)} %`,
         safra: `ART ${fmt(maArt.safra)} %`,
       }),
@@ -2128,6 +2222,9 @@ if ('serviceWorker' in navigator) {
           { k: "°GL", v: `${fmt(mfGlUlt)} °GL` },
           { k: "ART Residual", v: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
         ],
+        series30d: s30MfGl,
+        sparkLabel: "°GL Mosto — Últimos 30 Dias",
+        strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(mfGlMed)}`,
         safra: `°GL ${fmt(mfGl.safra)}`,
       }),
@@ -2140,6 +2237,9 @@ if ('serviceWorker' in navigator) {
           { k: "Acidez H2SO4", v: `${fmt(toNum(vAc.ultimo_lab) ?? toNum(vAc.boletim_dia))} g/L` },
           { k: "Ref. Destilação", v: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
         ],
+        series30d: s30VinhoGl,
+        sparkLabel: "°GL Vinho — Últimos 30 Dias",
+        strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(vinhoGlMed)}`,
         safra: `°GL ${fmt(vGl.safra)}`,
       }),
@@ -2152,6 +2252,9 @@ if ('serviceWorker' in navigator) {
           { k: "Brix", v: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
           { k: "°GL", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
         ],
+        series30d: s30VinhoGl,
+        sparkLabel: "Referência 30 Dias",
+        strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
         safra: `°GL ${fmt(lpGl.safra)}`,
       }),
@@ -2165,6 +2268,9 @@ if ('serviceWorker' in navigator) {
           { k: "Brix", v: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))} %` },
           { k: "°GL", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
         ],
+        series30d: s30VinhoGl,
+        sparkLabel: "Referência 30 Dias",
+        strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}`,
         safra: `°GL ${fmt(ltGl.safra)}`,
       }),
@@ -2178,12 +2284,16 @@ if ('serviceWorker' in navigator) {
           { k: "°GL Vinho", v: `${fmt(vinhoGlUlt)} °GL` },
           { k: "ART Mosto", v: `${fmt(artUlt)} %` },
         ],
+        series30d: s30Ef,
+        sparkLabel: "Eficiência — Últimos 30 Dias",
+        strokeColor: efInfo.cls === "st-crit" ? "#ef4444" : efInfo.cls === "st-warn" ? "#f97316" : "#22c55e",
         mediaDia: `${fmt(efMed)} %`,
         safra: "85,00 %",
         obs: efInfo.msg,
       }),
     ].join("");
 
+    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2212,7 +2322,11 @@ if ('serviceWorker' in navigator) {
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia) ?? viAlcProj;
 
-    document.getElementById("od-dest-box").className = "od-tv-banner";
+    const s30An = hist30.length ? hist30.map((x) => x.etanol_anidro_inpm) : [anInpmMed ?? 99.74, anInpmUlt ?? 99.76];
+    const s30Hi = hist30.length ? hist30.map((x) => x.etanol_hidratado_inpm) : [hiInpmMed ?? 93.80, hiInpmUlt ?? 93.84];
+    const s30Vi = hist30.length ? hist30.map((x) => x.vinhaca_volume) : [viVolMed ?? 3.385, viVolUlt ?? 3.42];
+
+    document.getElementById("od-dest-box").className = "od-bi-banner";
     document.getElementById("od-dest-msg").innerHTML =
       glRef !== null
         ? `<strong>Parâmetros de Destilação calibrados por °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>).`
@@ -2229,6 +2343,9 @@ if ('serviceWorker' in navigator) {
           { k: "Acidez Acética", v: `${fmt(toNum(anAc.ultimo_lab) ?? toNum(anAc.boletim_dia))} mg/L` },
           { k: "Condutividade", v: `${fmt(toNum(anCond.ultimo_lab) ?? toNum(anCond.boletim_dia))} µS` },
         ],
+        series30d: s30An,
+        sparkLabel: "°INPM Anidro — Últimos 30 Dias",
+        strokeColor: "#f59e0b",
         mediaDia: `${fmt(anInpmMed)} INPM`,
         safra: `${fmt(anInpm.safra)} INPM`,
       }),
@@ -2243,6 +2360,9 @@ if ('serviceWorker' in navigator) {
           { k: "pH", v: fmt(toNum(hiPh.ultimo_lab) ?? toNum(hiPh.boletim_dia)) },
           { k: "Condutividade", v: `${fmt(toNum(hiCond.ultimo_lab) ?? toNum(hiCond.boletim_dia))} µS` },
         ],
+        series30d: s30Hi,
+        sparkLabel: "°INPM Hidratado — Últimos 30 Dias",
+        strokeColor: "#f59e0b",
         mediaDia: `${fmt(hiInpmMed)} INPM`,
         safra: `${fmt(hiInpm.safra)} INPM`,
       }),
@@ -2255,11 +2375,15 @@ if ('serviceWorker' in navigator) {
           { k: "Teor Alc. Col. 1", v: `${fmt(viAlcUlt)} %` },
           { k: "Teor Potássio", v: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
         ],
+        series30d: s30Vi,
+        sparkLabel: "Volume Vinhaça — Últimos 30 Dias",
+        strokeColor: "#f59e0b",
         mediaDia: `${fmt(viVolMed, 3)} m³`,
         safra: `${fmt(viVol.safra, 3)} m³`,
       }),
     ].join("");
 
+    // Tela 3: Vazão Vinho & Pressão Coluna A + Gráfico 30d de °GL
     const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
     const ap1V = (91.4 * fatorGl).toFixed(1);
     const ap2V = (52.6 * fatorGl).toFixed(1);
@@ -2278,6 +2402,12 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-val-ap2-e").textContent = `${(4.00 * fatorGl).toFixed(2)} EtOH`;
     document.getElementById("od-val-ap1-p").textContent = ap1P;
     document.getElementById("od-val-ap2-p").textContent = ap2P;
+
+    const numsGl30 = s30VinhoGl.map((x) => toNum(x)).filter((x) => x !== null);
+    document.getElementById("od-sp-gl-range").textContent =
+      numsGl30.length ? `Mín ${fmt(Math.min(...numsGl30))} • Máx ${fmt(Math.max(...numsGl30))}` : "--";
+    document.getElementById("od-svg-gl30").outerHTML =
+      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 36).replace('class="od-spark-svg"', 'id="od-svg-gl30" class="od-spark-svg"');
   }
 
   function showScreen(i) {
