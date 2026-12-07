@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — MOSTRADOR 40" DESTILARIA (3 TELAS ALINHADAS + GIRO 30S + DELTA ACIDEZ) -->
+<!-- OPTIDESTIL — MOSTRADOR 40" (PÁGINA 1 DENTRO DA ÁREA + GRÁFICOS MAIORES NA PÁGINA 2 + MARGEM 2 E 3) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -1375,9 +1375,10 @@ if ('serviceWorker' in navigator) {
       box-sizing: border-box;
       width: 100%;
       max-width: 100%;
-      min-height: calc(100vh - 24px);
+      height: calc(100vh - 28px);
+      min-height: 540px;
       margin: 8px 0 0 0;
-      padding: 12px 16px 14px 16px;
+      padding: 10px 14px 12px 14px;
       background: radial-gradient(circle at top right, #121e33 0%, var(--bg-0) 70%);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -1385,20 +1386,19 @@ if ('serviceWorker' in navigator) {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      overflow-x: clip;
+      gap: 8px;
+      overflow: hidden;
     }
 
     .od-tv40-stage:fullscreen,
     .od-tv40-stage:-webkit-full-screen {
       width: 100vw;
       height: 100vh;
-      min-height: 100vh;
       max-width: 100vw;
       margin: 0;
       border-radius: 0;
-      padding: 14px 20px;
-      overflow-y: auto;
+      padding: 14px 18px;
+      overflow: hidden;
     }
 
     .od-tv40-stage *,
@@ -1413,10 +1413,10 @@ if ('serviceWorker' in navigator) {
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 6px 12px;
       background: var(--bg-1);
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 9px;
       flex-shrink: 0;
     }
 
@@ -1431,9 +1431,9 @@ if ('serviceWorker' in navigator) {
       background: #090e17;
       color: var(--mut);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 11.5px;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -1451,7 +1451,7 @@ if ('serviceWorker' in navigator) {
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--mut);
     }
 
@@ -1460,8 +1460,8 @@ if ('serviceWorker' in navigator) {
       border: 1px solid var(--line);
       color: #cbd5e1;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
+      padding: 3px 9px;
+      font-size: 10.5px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -1472,8 +1472,8 @@ if ('serviceWorker' in navigator) {
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #e0f2fe;
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 11px;
+      padding: 3px 10px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -1485,26 +1485,25 @@ if ('serviceWorker' in navigator) {
       color: var(--mut);
     }
 
-    /* Cada painel ocupa exatamente o espaço restante do mostrador de 40" */
     .od-tv40-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       min-height: 0;
     }
 
     .od-tv40-banner {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      border-radius: 10px;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--bg-1);
-      font-size: 12px;
-      line-height: 1.35;
+      font-size: 11.5px;
+      line-height: 1.28;
       flex-shrink: 0;
     }
 
@@ -1527,8 +1526,8 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-tv40-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
       background: var(--cyan);
@@ -1538,62 +1537,55 @@ if ('serviceWorker' in navigator) {
     .od-tv40-banner.st-warn .od-tv40-dot { background: var(--warn); }
     .od-tv40-banner.st-ok .od-tv40-dot { background: var(--ok); }
 
-    /* Tela 1: 3 linhas uniformes que preenchem a altura da tela */
+    /* Tela 1: 3 linhas compactas que cabem inteiras sem estourar */
     .od-t1-rows {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
+      min-height: 0;
     }
 
     .od-t1-r3 {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
+      min-height: 0;
     }
 
     .od-t1-r2 {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
+      min-height: 0;
     }
 
-    @media (max-width: 900px) {
-      .od-t1-r3,
-      .od-t1-r2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Tela 2: expandida para preencher a altura do mostrador */
+    /* Tela 2: com margem de respiro e gráficos ocupando a área livre dos cartões */
     .od-t2-grid {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
+      padding: 4px 2px;
       align-items: stretch;
-    }
-
-    @media (max-width: 900px) {
-      .od-t2-grid {
-        grid-template-columns: 1fr;
-      }
+      min-height: 0;
     }
 
     .od-tv40-card {
       background: var(--bg-2);
       border: 1px solid var(--line);
       border-top: 3px solid var(--cyan);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 9px;
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
+      min-height: 0;
       height: 100%;
     }
 
@@ -1629,10 +1621,11 @@ if ('serviceWorker' in navigator) {
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .od-tv40-title {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -1647,10 +1640,10 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-tv40-badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
       background: rgba(148, 163, 184, 0.16);
       color: #f8fafc;
       white-space: nowrap;
@@ -1666,10 +1659,11 @@ if ('serviceWorker' in navigator) {
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .od-tv40-hero {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
@@ -1687,16 +1681,17 @@ if ('serviceWorker' in navigator) {
     .od-tv40-rows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 10px;
-      padding: 5px 0;
+      gap: 2px 8px;
+      padding: 3px 0;
       border-top: 1px solid rgba(148, 163, 184, 0.14);
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .od-t2-grid .od-tv40-rows {
-      gap: 7px 12px;
-      padding: 8px 0;
+      gap: 6px 12px;
+      padding: 7px 0;
     }
 
     .od-tv40-row {
@@ -1704,12 +1699,12 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: baseline;
       gap: 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       min-width: 0;
     }
 
     .od-t2-grid .od-tv40-row {
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .od-tv40-row span {
@@ -1733,63 +1728,78 @@ if ('serviceWorker' in navigator) {
       border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: 7px;
       padding: 3px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
     }
 
     .od-t2-grid .od-tv40-spark {
-      padding: 6px 9px;
+      flex: 1;
+      padding: 8px 10px;
     }
 
     .od-tv40-spark-top {
       display: flex;
       justify-content: space-between;
-      font-size: 9px;
+      font-size: 8.5px;
       text-transform: uppercase;
       color: var(--mut);
-      margin-bottom: 2px;
+      margin-bottom: 1px;
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .od-t2-grid .od-tv40-spark-top {
+      font-size: 10px;
+      margin-bottom: 4px;
     }
 
     .od-tv40-svg {
       width: 100%;
-      height: 20px;
+      height: 15px;
       display: block;
     }
 
     .od-t2-grid .od-tv40-svg {
-      height: 34px;
+      flex: 1;
+      height: 68px;
+      min-height: 54px;
     }
 
     .od-tv40-foot {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 10.5px;
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .od-tv40-foot small {
       display: block;
-      font-size: 9px;
+      font-size: 8.5px;
       text-transform: uppercase;
       color: var(--mut);
     }
 
     .od-tv40-foot strong {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--txt);
     }
 
     .od-t2-grid .od-tv40-foot strong {
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
-    /* Tela 3: expandida para preencher toda a altura do mostrador */
+    /* Tela 3: com margem de respiro e alinhamento uniforme */
     .od-t3-panel {
       flex: 1;
       background: var(--bg-1);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 14px 16px;
+      margin: 4px 2px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1807,6 +1817,7 @@ if ('serviceWorker' in navigator) {
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #f1f5f9;
+      flex-shrink: 0;
     }
 
     .od-t3-ok {
@@ -1819,14 +1830,9 @@ if ('serviceWorker' in navigator) {
       flex: 1;
       display: grid;
       grid-template-columns: 1.05fr 1.95fr;
-      gap: 12px;
+      gap: 14px;
       align-items: stretch;
-    }
-
-    @media (max-width: 1024px) {
-      .od-t3-grid {
-        grid-template-columns: 1fr;
-      }
+      min-height: 0;
     }
 
     .od-t3-box {
@@ -1837,8 +1843,9 @@ if ('serviceWorker' in navigator) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
+      min-height: 0;
       height: 100%;
     }
 
@@ -1847,7 +1854,7 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #cbd5e1;
       text-transform: uppercase;
@@ -1858,8 +1865,8 @@ if ('serviceWorker' in navigator) {
       border: 1px solid var(--line);
       color: #f8fafc;
       border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 10.5px;
+      padding: 2px 8px;
+      font-size: 10px;
       white-space: nowrap;
     }
 
@@ -1871,12 +1878,12 @@ if ('serviceWorker' in navigator) {
       background: #080d16;
       border: 1px solid #1e2c42;
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-variant-numeric: tabular-nums;
     }
 
     .od-t3-val {
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 800;
       color: var(--cyan);
       line-height: 1.05;
@@ -1900,7 +1907,7 @@ if ('serviceWorker' in navigator) {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -1908,14 +1915,9 @@ if ('serviceWorker' in navigator) {
     .od-t3-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
       height: 100%;
-    }
-
-    @media (max-width: 680px) {
-      .od-t3-2x2 {
-        grid-template-columns: 1fr;
-      }
+      min-height: 0;
     }
   </style>
 
@@ -1945,7 +1947,7 @@ if ('serviceWorker' in navigator) {
     </div>
   </div>
 
-  <!-- TELA 1: FERMENTAÇÃO ALINHADA -->
+  <!-- TELA 1 -->
   <div id="od-pnl-0" class="od-tv40-screen">
     <div id="od-ef-box" class="od-tv40-banner">
       <span class="od-tv40-dot"></span>
@@ -1958,7 +1960,7 @@ if ('serviceWorker' in navigator) {
     </div>
   </div>
 
-  <!-- TELA 2: DESTILAÇÃO ALINHADA -->
+  <!-- TELA 2 -->
   <div id="od-pnl-1" class="od-tv40-screen" style="display:none;">
     <div id="od-dest-box" class="od-tv40-banner">
       <span class="od-tv40-dot"></span>
@@ -1967,7 +1969,7 @@ if ('serviceWorker' in navigator) {
     <div id="od-dest-list" class="od-t2-grid"></div>
   </div>
 
-  <!-- TELA 3: VAZÃO VINHO & PRESSÃO COLUNA A ALINHADA -->
+  <!-- TELA 3 -->
   <div id="od-pnl-2" class="od-tv40-screen" style="display:none;">
     <div class="od-t3-panel">
       <div class="od-t3-top">
@@ -1983,15 +1985,15 @@ if ('serviceWorker' in navigator) {
           </div>
           <div class="od-t3-disp">
             <span class="od-t3-val" id="od-val-coriolis">100.000</span>
-            <span style="color:#94a3b8;font-size:13px;font-weight:700;">°INPM</span>
+            <span style="color:#94a3b8;font-size:12px;font-weight:700;">°INPM</span>
           </div>
           <div class="od-t3-bar"><i style="width:90%;"></i></div>
-          <div class="od-tv40-spark">
+          <div class="od-tv40-spark" style="flex:1;">
             <div class="od-tv40-spark-top">
               <span>Últimos 30 Dias (°GL Vinho)</span>
               <span id="od-sp-gl-range">--</span>
             </div>
-            <svg id="od-svg-gl30" class="od-tv40-svg" viewBox="0 0 240 28" preserveAspectRatio="none"></svg>
+            <svg id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:44px;" viewBox="0 0 240 44" preserveAspectRatio="none"></svg>
           </div>
           <div class="od-t3-foot">
             <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
@@ -2007,7 +2009,7 @@ if ('serviceWorker' in navigator) {
             </div>
             <div class="od-t3-disp">
               <span class="od-t3-val" id="od-val-ap1-v">91.4</span>
-              <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+              <span style="color:#94a3b8;font-size:12px;font-weight:700;">m³/h</span>
             </div>
             <div class="od-t3-bar"><i style="width:78%;"></i></div>
             <div class="od-t3-foot">
@@ -2023,7 +2025,7 @@ if ('serviceWorker' in navigator) {
             </div>
             <div class="od-t3-disp">
               <span class="od-t3-val" id="od-val-ap2-v">52.6</span>
-              <span style="color:#94a3b8;font-size:13px;font-weight:700;">m³/h</span>
+              <span style="color:#94a3b8;font-size:12px;font-weight:700;">m³/h</span>
             </div>
             <div class="od-t3-bar"><i style="width:74%;"></i></div>
             <div class="od-t3-foot">
@@ -2039,7 +2041,7 @@ if ('serviceWorker' in navigator) {
             </div>
             <div class="od-t3-disp">
               <span class="od-t3-val" id="od-val-ap1-p">5.92</span>
-              <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+              <span style="color:#94a3b8;font-size:12px;font-weight:700;">mca</span>
             </div>
             <div class="od-t3-foot">
               <span style="color:#fb923c;">5.80 – 6.05</span>
@@ -2054,7 +2056,7 @@ if ('serviceWorker' in navigator) {
             </div>
             <div class="od-t3-disp">
               <span class="od-t3-val" id="od-val-ap2-p">3.05</span>
-              <span style="color:#94a3b8;font-size:13px;font-weight:700;">mca</span>
+              <span style="color:#94a3b8;font-size:12px;font-weight:700;">mca</span>
             </div>
             <div class="od-t3-foot">
               <span style="color:#fb923c;">2.95 – 3.15</span>
@@ -2071,7 +2073,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_aligned_v1";
+  const CACHE_KEY = "optidestil_tv40_fit_v5";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2176,10 +2178,10 @@ if ('serviceWorker' in navigator) {
     return { cls: "st-ok", badge: "OK (<= 1,00)" };
   }
 
-  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24) {
+  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "") {
     const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     if (vals.length < 2) {
-      return `<svg class="od-tv40-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
+      return `<svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
     }
     const minV = Math.min(...vals);
     const maxV = Math.max(...vals);
@@ -2192,9 +2194,9 @@ if ('serviceWorker' in navigator) {
     });
     const areaPts = `3,${h - 2} ${pts.join(" ")} ${w - 3},${h - 2}`;
     return `
-      <svg class="od-tv40-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-        <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.14"></polygon>
-        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      <svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.16"></polygon>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
     `;
   }
@@ -2227,6 +2229,7 @@ if ('serviceWorker' in navigator) {
     const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
     const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
+    const svgH = isDest ? 68 : 16;
 
     return `
       <article class="od-tv40-card ${isDest ? "dest" : ""} ${tone}">
@@ -2237,13 +2240,13 @@ if ('serviceWorker' in navigator) {
           </div>
           ${
             hero
-              ? `<div class="od-tv40-hero-line" style="margin-top:4px;">
+              ? `<div class="od-tv40-hero-line" style="margin-top:2px;">
                    <span class="od-tv40-hero">${hero}</span>
-                   <span style="font-size:10.5px;color:#cbd5e1;text-align:right;">${heroSub}</span>
+                   <span style="font-size:10px;color:#cbd5e1;text-align:right;">${heroSub}</span>
                  </div>`
               : ""
           }
-          <div class="od-tv40-rows" style="margin-top:5px;">
+          <div class="od-tv40-rows" style="margin-top:3px;">
             ${rowsHtml}
           </div>
         </div>
@@ -2252,7 +2255,7 @@ if ('serviceWorker' in navigator) {
             <span>${sparkLabel}</span>
             <span>Mín ${min30} • Máx ${max30}</span>
           </div>
-          ${buildSparkSVG(series30d, strokeColor)}
+          ${buildSparkSVG(series30d, strokeColor, 240, svgH)}
         </div>
         <div class="od-tv40-foot">
           <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
@@ -2346,9 +2349,9 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-ef-box").className = `od-tv40-banner ${bannerTone}`;
     document.getElementById("od-ef-msg").innerHTML =
       `<strong>Eficiência (${fmt(efMed ?? efUlt)}%) • Delta Acidez (${fmt(deltaAcMed ?? deltaAcUlt)} g/L, máx. 1,00) • Acidez Mosto Alim. (${fmt(acMostoAlimMed ?? acMostoAlimUlt)} g/L, máx. 1,30):</strong> ` +
-      `${deltaSt.cls ? "Delta > 1,00 g/L indica possível contaminação bacteriana ou perda de viabilidade na fermentação. " : ""}` +
+      `${deltaSt.cls ? "Delta > 1,00 g/L indica possível contaminação bacteriana ou perda de viabilidade. " : ""}` +
       `${mostoAlimFlag ? "Acidez Mosto Alim. > 1,30 g/L indica excesso de ácido/mosto acidificado. " : ""}` +
-      `Último resultado válido mantido quando o envio de 2h ainda não ocorreu.`;
+      `Último resultado válido mantido no ciclo de 2h.`;
 
     const hist30 = Array.isArray(payload?.historico_30d) ? payload.historico_30d.slice(-30) : [];
     const s30Art = hist30.length ? hist30.map((x) => x.mosto_alimentacao_art) : [artMed ?? 14.2, artUlt ?? 15.48];
@@ -2374,15 +2377,13 @@ if ('serviceWorker' in navigator) {
         badge: mostoAlimFlag ? "ACIDEZ > 1,30" : (maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim"),
         tone: mostoAlimFlag ? "st-warn" : "",
         rows: [
-          { k: "Brix", v: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))} %` },
-          { k: "Pol", v: `${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))} %` },
-          { k: "Pureza", v: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))} %` },
+          { k: "Brix / Pol", v: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))}% / ${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))}%` },
+          { k: "Pureza / AR", v: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))}% / ${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))}%` },
           { k: "ART", v: `${fmt(artUlt)} %` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
-          { k: "AR", v: `${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))} %` },
         ],
         series30d: s30Art,
-        sparkLabel: "ART — Últimos 30 Dias",
+        sparkLabel: "ART — 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `ART ${fmt(artMed)} %`,
         safra: `ART ${fmt(maArt.safra)} %`,
@@ -2393,13 +2394,11 @@ if ('serviceWorker' in navigator) {
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoFermUlt)} g/L` },
-          { k: "pH", v: fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia)) },
-          { k: "Viabilidade", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))} %` },
-          { k: "°GL", v: `${fmt(mfGlUlt)} °GL` },
-          { k: "ART Residual", v: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
+          { k: "°GL / pH", v: `${fmt(mfGlUlt)} °GL / ${fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia))}` },
+          { k: "Viab. / ART Res.", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))}% / ${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))}%` },
         ],
         series30d: s30MfGl,
-        sparkLabel: "°GL Mosto — Últimos 30 Dias",
+        sparkLabel: "°GL Mosto — 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(mfGlMed)}`,
         safra: `°GL ${fmt(mfGl.safra)}`,
@@ -2414,7 +2413,7 @@ if ('serviceWorker' in navigator) {
           { k: "Ref. Destilação", v: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
         ],
         series30d: s30VinhoGl,
-        sparkLabel: "°GL Vinho — Últimos 30 Dias",
+        sparkLabel: "°GL Vinho — 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(vinhoGlMed)}`,
         safra: `°GL ${fmt(vGl.safra)}`,
@@ -2427,12 +2426,12 @@ if ('serviceWorker' in navigator) {
         badge: "Boletim",
         rows: [
           { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
-          { k: "pH", v: fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia)) },
-          { k: "Brix", v: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
+          { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
           { k: "°GL", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
+          { k: "Safra °GL", v: `${fmt(lpGl.safra)} °GL` },
         ],
         series30d: s30ViabPuro,
-        sparkLabel: "Viabilidade — Últimos 30 Dias",
+        sparkLabel: "Viabilidade — 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
         safra: `°GL ${fmt(lpGl.safra)}`,
@@ -2443,11 +2442,11 @@ if ('serviceWorker' in navigator) {
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
           { k: "Viabilidade", v: `${fmt(ltViabUlt)} %` },
-          { k: "pH", v: fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia)) },
-          { k: "Brix / °GL", v: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}% / ${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))}°GL` },
+          { k: "pH / Brix", v: `${fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia))} / ${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}%` },
+          { k: "°GL", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
         ],
         series30d: s30ViabTrat,
-        sparkLabel: "Viabilidade — Últimos 30 Dias",
+        sparkLabel: "Viabilidade — 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `Viab. ${fmt(ltViabMed)} %`,
         safra: `°GL ${fmt(ltGl.safra)}`,
@@ -2462,13 +2461,11 @@ if ('serviceWorker' in navigator) {
         heroSub: efSt.cls === "st-crit" ? "< 80% Crítico" : efSt.cls === "st-warn" ? "80–85% Atenção" : "> 85% Ideal",
         tone: efSt.cls,
         rows: [
-          { k: "Última", v: `${fmt(efUlt)} %` },
-          { k: "Média Dia 07h", v: `${fmt(efMed)} %` },
-          { k: "°GL Vinho", v: `${fmt(vinhoGlUlt)} °GL` },
-          { k: "ART Mosto", v: `${fmt(artUlt)} %` },
+          { k: "Última / Média 07h", v: `${fmt(efUlt)}% / ${fmt(efMed)}%` },
+          { k: "°GL Vinho / ART", v: `${fmt(vinhoGlUlt)} / ${fmt(artUlt)}%` },
         ],
         series30d: s30Ef,
-        sparkLabel: "Eficiência — Últimos 30 Dias",
+        sparkLabel: "Eficiência — 30 Dias",
         strokeColor: efSt.cls === "st-crit" ? "#ef4444" : efSt.cls === "st-warn" ? "#f97316" : "#22c55e",
         mediaDia: `${fmt(efMed)} %`,
         safra: "85,00 %",
@@ -2480,13 +2477,11 @@ if ('serviceWorker' in navigator) {
         heroSub: deltaSt.cls ? "Contaminação / Acidez alta" : "Limite ≤ 1,00 g/L",
         tone: deltaSt.cls,
         rows: [
-          { k: "Ac. Mosto Ferm.", v: `${fmt(acMostoFermUlt)} g/L` },
-          { k: "Ac. Mosto Alim.", v: `${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
-          { k: "Limite Delta", v: "≤ 1,00 g/L" },
-          { k: "Limite Mosto Alim.", v: "≤ 1,30 g/L" },
+          { k: "Ac. Ferm. / Alim.", v: `${fmt(acMostoFermUlt)} / ${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
+          { k: "Limites (Delta / Alim.)", v: "≤ 1,00 / ≤ 1,30 g/L" },
         ],
         series30d: s30Delta,
-        sparkLabel: "Delta Acidez — Últimos 30 Dias",
+        sparkLabel: "Delta Acidez — 30 Dias",
         strokeColor: deltaSt.cls === "st-crit" ? "#ef4444" : deltaSt.cls === "st-warn" ? "#f97316" : "#22c55e",
         mediaDia: `${fmt(deltaAcMed)} g/L`,
         safra: "≤ 1,00 g/L",
@@ -2613,7 +2608,7 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-sp-gl-range").textContent =
       numsGl30.length ? `Mín ${fmt(Math.min(...numsGl30))} • Máx ${fmt(Math.max(...numsGl30))}` : "--";
     document.getElementById("od-svg-gl30").outerHTML =
-      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 28).replace('class="od-tv40-svg"', 'id="od-svg-gl30" class="od-tv40-svg"');
+      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 44, "").replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:44px;"');
   }
 
   function showScreen(i) {
