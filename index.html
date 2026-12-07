@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — MOSTRADOR 40" (LOGO SUPERIOR LIVRE + 3 TELAS ALINHADAS + GIRO 30S) -->
+<!-- OPTIDESTIL — BARRA SUPERIOR INTEGRADA + 3 TELAS AJUSTADAS À PÁGINA (GIRO 30S) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -1371,14 +1371,15 @@ if ('serviceWorker' in navigator) {
       --warn-bg: rgba(249, 115, 22, 0.16);
       --crit: #ef4444;
       --crit-bg: rgba(239, 68, 68, 0.18);
+      --od-top-offset: 44px;
 
       box-sizing: border-box;
       width: 100%;
       max-width: 100%;
-      height: calc(100vh - 28px);
-      min-height: 540px;
-      margin: 8px 0 0 0;
-      padding: 10px 14px 12px 14px;
+      height: calc(100vh - var(--od-top-offset) - 8px);
+      min-height: 500px;
+      margin: 4px 0 0 0;
+      padding: 8px 12px 10px 12px;
       background: radial-gradient(circle at top right, #121e33 0%, var(--bg-0) 70%);
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -1386,7 +1387,7 @@ if ('serviceWorker' in navigator) {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       overflow: hidden;
       position: relative;
       z-index: 1;
@@ -1399,7 +1400,7 @@ if ('serviceWorker' in navigator) {
       max-width: 100vw;
       margin: 0;
       border-radius: 0;
-      padding: 14px 18px;
+      padding: 12px 18px;
       overflow: hidden;
     }
 
@@ -1434,7 +1435,7 @@ if ('serviceWorker' in navigator) {
       color: var(--mut);
       border: 1px solid var(--line);
       border-radius: 7px;
-      padding: 6px 11px;
+      padding: 5px 11px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.03em;
@@ -1492,7 +1493,7 @@ if ('serviceWorker' in navigator) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       min-height: 0;
     }
 
@@ -1500,12 +1501,12 @@ if ('serviceWorker' in navigator) {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: 9px;
+      padding: 5px 12px;
+      border-radius: 8px;
       border: 1px solid var(--line);
       background: var(--bg-1);
-      font-size: 11.5px;
-      line-height: 1.28;
+      font-size: 11px;
+      line-height: 1.25;
       flex-shrink: 0;
     }
 
@@ -1544,7 +1545,7 @@ if ('serviceWorker' in navigator) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 7px;
+      gap: 6px;
       min-height: 0;
     }
 
@@ -1568,8 +1569,8 @@ if ('serviceWorker' in navigator) {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      padding: 4px 2px;
+      gap: 12px;
+      padding: 2px;
       align-items: stretch;
       min-height: 0;
     }
@@ -1579,19 +1580,19 @@ if ('serviceWorker' in navigator) {
       border: 1px solid var(--line);
       border-top: 3px solid var(--cyan);
       border-radius: 9px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
       min-height: 0;
       height: 100%;
     }
 
     .od-t2-grid .od-tv40-card {
-      padding: 14px 16px;
-      gap: 10px;
+      padding: 12px 14px;
+      gap: 8px;
     }
 
     .od-tv40-card.dest {
@@ -1636,7 +1637,7 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-t2-grid .od-tv40-title {
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .od-tv40-badge {
@@ -1663,7 +1664,7 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-tv40-hero {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
@@ -1671,7 +1672,7 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-t2-grid .od-tv40-hero {
-      font-size: 24px;
+      font-size: 22px;
     }
 
     .od-tv40-card.st-crit .od-tv40-hero { color: #f87171; }
@@ -1690,8 +1691,8 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-t2-grid .od-tv40-rows {
-      gap: 6px 12px;
-      padding: 7px 0;
+      gap: 5px 12px;
+      padding: 6px 0;
     }
 
     .od-tv40-row {
@@ -1699,12 +1700,12 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: baseline;
       gap: 4px;
-      font-size: 10.5px;
+      font-size: 10px;
       min-width: 0;
     }
 
     .od-t2-grid .od-tv40-row {
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     .od-tv40-row span {
@@ -1736,7 +1737,7 @@ if ('serviceWorker' in navigator) {
 
     .od-t2-grid .od-tv40-spark {
       flex: 1;
-      padding: 8px 10px;
+      padding: 7px 10px;
     }
 
     .od-tv40-spark-top {
@@ -1751,27 +1752,27 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-t2-grid .od-tv40-spark-top {
-      font-size: 10px;
-      margin-bottom: 4px;
+      font-size: 9.5px;
+      margin-bottom: 3px;
     }
 
     .od-tv40-svg {
       width: 100%;
-      height: 15px;
+      height: 14px;
       display: block;
     }
 
     .od-t2-grid .od-tv40-svg {
       flex: 1;
-      height: 68px;
-      min-height: 54px;
+      height: 56px;
+      min-height: 44px;
     }
 
     .od-tv40-foot {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
@@ -1784,12 +1785,12 @@ if ('serviceWorker' in navigator) {
     }
 
     .od-tv40-foot strong {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--txt);
     }
 
     .od-t2-grid .od-tv40-foot strong {
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .od-t3-panel {
@@ -1797,12 +1798,12 @@ if ('serviceWorker' in navigator) {
       background: var(--bg-1);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 14px 16px;
-      margin: 4px 2px;
+      padding: 12px 14px;
+      margin: 2px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       min-height: 0;
     }
 
@@ -1811,7 +1812,7 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -1821,7 +1822,7 @@ if ('serviceWorker' in navigator) {
 
     .od-t3-ok {
       color: #4ade80;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
@@ -1829,7 +1830,7 @@ if ('serviceWorker' in navigator) {
       flex: 1;
       display: grid;
       grid-template-columns: 1.05fr 1.95fr;
-      gap: 14px;
+      gap: 12px;
       align-items: stretch;
       min-height: 0;
     }
@@ -1838,11 +1839,11 @@ if ('serviceWorker' in navigator) {
       background: var(--bg-2);
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       min-height: 0;
       height: 100%;
@@ -1853,7 +1854,7 @@ if ('serviceWorker' in navigator) {
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: #cbd5e1;
       text-transform: uppercase;
@@ -1877,12 +1878,12 @@ if ('serviceWorker' in navigator) {
       background: #080d16;
       border: 1px solid #1e2c42;
       border-radius: 8px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-variant-numeric: tabular-nums;
     }
 
     .od-t3-val {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       color: var(--cyan);
       line-height: 1.05;
@@ -1890,7 +1891,7 @@ if ('serviceWorker' in navigator) {
 
     .od-t3-bar {
       width: 100%;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
       background: #1e293b;
       overflow: hidden;
@@ -1906,7 +1907,7 @@ if ('serviceWorker' in navigator) {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -1914,7 +1915,7 @@ if ('serviceWorker' in navigator) {
     .od-t3-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
       height: 100%;
       min-height: 0;
     }
@@ -1992,7 +1993,7 @@ if ('serviceWorker' in navigator) {
               <span>Últimos 30 Dias (°GL Vinho)</span>
               <span id="od-sp-gl-range">--</span>
             </div>
-            <svg id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:44px;" viewBox="0 0 240 44" preserveAspectRatio="none"></svg>
+            <svg id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;" viewBox="0 0 240 40" preserveAspectRatio="none"></svg>
           </div>
           <div class="od-t3-foot">
             <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
@@ -2072,7 +2073,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_fit_v6";
+  const CACHE_KEY = "optidestil_tv40_topbar_fit_v7";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2083,21 +2084,34 @@ if ('serviceWorker' in navigator) {
   let giroAtivo = true;
   let giroTimer = null;
 
-  // Impede que a barra lateral esquerda cubra o cabeçalho superior e a logo
-  function corrigirSobreposicaoLayout() {
+  // Mede a barra superior do site e ajusta o encaixe para não cortar a logo nem estourar a tela
+  function ajustarBarraSuperiorEEspaco() {
+    const stage = document.getElementById("optidestil-process-screens");
     let headerBottom = 0;
+
     document.querySelectorAll("header, nav, div").forEach((el) => {
       if (el.closest("#optidestil-process-screens")) return;
       const txt = (el.innerText || "").trim();
       const rect = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      if (txt.includes("OptiDestil") && txt.includes("MONTE ALEGRE") && rect.height > 0 && rect.height < 130) {
+      if (
+        (txt.includes("Destilaria Usina Monte Alegre") || (txt.includes("OptiDestil") && txt.includes("MONTE ALEGRE"))) &&
+        rect.height > 0 &&
+        rect.height < 120 &&
+        rect.top >= -10 &&
+        rect.top < 100
+      ) {
         headerBottom = Math.max(headerBottom, rect.bottom);
         if (cs.position === "fixed" || cs.position === "sticky") {
           el.style.zIndex = "9999";
+          el.style.top = "0px";
         }
       }
     });
+
+    if (stage && headerBottom > 0) {
+      stage.style.setProperty("--od-top-offset", `${Math.ceil(headerBottom)}px`);
+    }
 
     document.querySelectorAll("aside, nav, div").forEach((el) => {
       if (el.closest("#optidestil-process-screens")) return;
@@ -2271,7 +2285,7 @@ if ('serviceWorker' in navigator) {
     const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
     const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
-    const svgH = isDest ? 68 : 16;
+    const svgH = isDest ? 56 : 14;
 
     return `
       <article class="od-tv40-card ${isDest ? "dest" : ""} ${tone}">
@@ -2288,7 +2302,7 @@ if ('serviceWorker' in navigator) {
                  </div>`
               : ""
           }
-          <div class="od-tv40-rows" style="margin-top:3px;">
+          <div class="od-tv40-rows" style="margin-top:2px;">
             ${rowsHtml}
           </div>
         </div>
@@ -2648,7 +2662,7 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-sp-gl-range").textContent =
       numsGl30.length ? `Mín ${fmt(Math.min(...numsGl30))} • Máx ${fmt(Math.max(...numsGl30))}` : "--";
     document.getElementById("od-svg-gl30").outerHTML =
-      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 44, "").replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:44px;"');
+      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 40, "").replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;"');
   }
 
   function showScreen(i) {
@@ -2658,7 +2672,7 @@ if ('serviceWorker' in navigator) {
       const pnl = document.getElementById(`od-pnl-${n}`);
       if (pnl) pnl.style.display = n === idxTela ? "flex" : "none";
     });
-    corrigirSobreposicaoLayout();
+    ajustarBarraSuperiorEEspaco();
   }
 
   function startLoop30() {
@@ -2710,7 +2724,7 @@ if ('serviceWorker' in navigator) {
   }
 
   async function syncFeed() {
-    corrigirSobreposicaoLayout();
+    ajustarBarraSuperiorEEspaco();
     const stEl = document.getElementById("od-sync-txt");
     const diaOp = diaOp07h();
 
@@ -2753,7 +2767,7 @@ if ('serviceWorker' in navigator) {
   startLoop30();
   syncFeed();
   setInterval(syncFeed, 120000);
-  setInterval(corrigirSobreposicaoLayout, 3000);
+  setInterval(ajustarBarraSuperiorEEspaco, 3000);
 })();
 </script>
 </body>
