@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — BARRA SUPERIOR INTEGRADA + 3 TELAS AJUSTADAS + DESTAQUE PERDA VINHAÇA (TEOR ALC. COL. 1) -->
+<!-- OPTIDESTIL — GRÁFICOS HARMONIOSOS (RANGE PROPORCIONAL MIN/MAX + SUAVIZAÇÃO + PERDA VINHAÇA CENTRALIZADA) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -2073,7 +2073,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_topbar_fit_v8";
+  const CACHE_KEY = "optidestil_tv40_smooth_v9";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2233,25 +2233,65 @@ if ('serviceWorker' in navigator) {
     return { cls: "st-ok", badge: "OK (<= 1,00)" };
   }
 
+  // Suavização leve de 3 pontos para evitar serrilhado excessivo em séries longas
+  function suavizarSerie(vals) {
+    if (!Array.isArray(vals) || vals.length < 5) return vals;
+    return vals.map((v, i) => {
+      const prev = i > 0 ? vals[i - 1] : v;
+      const next = i < vals.length - 1 ? vals[i + 1] : v;
+      return Number(((prev + v * 2 + next) / 4).toFixed(4));
+    });
+  }
+
+  function calcularFaixaHarmonica(vals) {
+    const minRaw = Math.min(...vals);
+    const maxRaw = Math.max(...vals);
+    const mediaRaw = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const spanRaw = maxRaw - minRaw;
+
+    // Quando a variação é muito pequena (ex.: perda na vinhaça na casa decimal), centraliza com folga harmônica
+    if (spanRaw < 0.03) {
+      const halfBand = Math.max(0.015, Math.abs(mediaRaw) * 0.25);
+      return {
+        minPlot: mediaRaw - halfBand,
+        maxPlot: mediaRaw + halfBand,
+        minLabel: minRaw,
+        maxLabel: maxRaw,
+      };
+    }
+
+    const margem = Math.max(spanRaw * 0.22, Math.abs(mediaRaw) * 0.003);
+    return {
+      minPlot: minRaw - margem,
+      maxPlot: maxRaw + margem,
+      minLabel: minRaw,
+      maxLabel: maxRaw,
+    };
+  }
+
   function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "", allowZero = false) {
-    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
-    if (vals.length < 2) {
+    const rawVals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
+    if (rawVals.length < 2) {
       return `<svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
     }
-    const minV = Math.min(...vals);
-    const maxV = Math.max(...vals);
-    const span = maxV - minV || 1;
+
+    const vals = suavizarSerie(rawVals);
+    const { minPlot, maxPlot } = calcularFaixaHarmonica(vals);
+    const span = maxPlot - minPlot || 1;
     const padY = 3;
+
     const pts = vals.map((v, idx) => {
       const x = (idx / (vals.length - 1)) * (w - 6) + 3;
-      const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+      const norm = Math.max(0, Math.min(1, (v - minPlot) / span));
+      const y = h - padY - norm * (h - padY * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
+
     const areaPts = `3,${h - 2} ${pts.join(" ")} ${w - 3},${h - 2}`;
     return `
       <svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
         <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.16"></polygon>
-        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
     `;
   }
@@ -2544,7 +2584,6 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
