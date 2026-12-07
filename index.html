@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — MOSTRADOR 40" (PÁGINA 1 DENTRO DA ÁREA + GRÁFICOS MAIORES NA PÁGINA 2 + MARGEM 2 E 3) -->
+<!-- OPTIDESTIL — MOSTRADOR 40" (LOGO SUPERIOR LIVRE + 3 TELAS ALINHADAS + GIRO 30S) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -1388,6 +1388,8 @@ if ('serviceWorker' in navigator) {
       flex-direction: column;
       gap: 8px;
       overflow: hidden;
+      position: relative;
+      z-index: 1;
     }
 
     .od-tv40-stage:fullscreen,
@@ -1537,7 +1539,6 @@ if ('serviceWorker' in navigator) {
     .od-tv40-banner.st-warn .od-tv40-dot { background: var(--warn); }
     .od-tv40-banner.st-ok .od-tv40-dot { background: var(--ok); }
 
-    /* Tela 1: 3 linhas compactas que cabem inteiras sem estourar */
     .od-t1-rows {
       flex: 1;
       display: flex;
@@ -1563,7 +1564,6 @@ if ('serviceWorker' in navigator) {
       min-height: 0;
     }
 
-    /* Tela 2: com margem de respiro e gráficos ocupando a área livre dos cartões */
     .od-t2-grid {
       flex: 1;
       display: grid;
@@ -1792,7 +1792,6 @@ if ('serviceWorker' in navigator) {
       font-size: 13.5px;
     }
 
-    /* Tela 3: com margem de respiro e alinhamento uniforme */
     .od-t3-panel {
       flex: 1;
       background: var(--bg-1);
@@ -2073,7 +2072,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_fit_v5";
+  const CACHE_KEY = "optidestil_tv40_fit_v6";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2084,7 +2083,50 @@ if ('serviceWorker' in navigator) {
   let giroAtivo = true;
   let giroTimer = null;
 
-  function limparBarrasInferiores() {
+  // Impede que a barra lateral esquerda cubra o cabeçalho superior e a logo
+  function corrigirSobreposicaoLayout() {
+    let headerBottom = 0;
+    document.querySelectorAll("header, nav, div").forEach((el) => {
+      if (el.closest("#optidestil-process-screens")) return;
+      const txt = (el.innerText || "").trim();
+      const rect = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      if (txt.includes("OptiDestil") && txt.includes("MONTE ALEGRE") && rect.height > 0 && rect.height < 130) {
+        headerBottom = Math.max(headerBottom, rect.bottom);
+        if (cs.position === "fixed" || cs.position === "sticky") {
+          el.style.zIndex = "9999";
+        }
+      }
+    });
+
+    document.querySelectorAll("aside, nav, div").forEach((el) => {
+      if (el.closest("#optidestil-process-screens")) return;
+      const txt = (el.innerText || "").trim();
+      const rect = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const isLeftMenu =
+        rect.left <= 10 &&
+        rect.width > 80 &&
+        rect.width < 360 &&
+        rect.height > 200 &&
+        (txt.includes("Aparelho 1") || txt.includes("Leitor Tela") || txt.includes("Calibração"));
+
+      if (isLeftMenu) {
+        if (cs.position === "fixed" || cs.position === "sticky") {
+          el.style.zIndex = "500";
+          if (headerBottom > 0) {
+            el.style.top = `${Math.ceil(headerBottom)}px`;
+            el.style.height = `calc(100vh - ${Math.ceil(headerBottom)}px)`;
+          }
+        } else {
+          el.style.zIndex = "2";
+          if (headerBottom > 0) {
+            el.style.marginTop = `${Math.max(0, Math.ceil(headerBottom - rect.top))}px`;
+          }
+        }
+      }
+    });
+
     document.querySelectorAll("div, section, footer, aside").forEach((el) => {
       if (el.closest("#optidestil-process-screens")) return;
       const txt = (el.innerText || "").trim();
@@ -2488,7 +2530,6 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2584,7 +2625,6 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Tela 3
     const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
     const ap1V = (91.4 * fatorGl).toFixed(1);
     const ap2V = (52.6 * fatorGl).toFixed(1);
@@ -2618,7 +2658,7 @@ if ('serviceWorker' in navigator) {
       const pnl = document.getElementById(`od-pnl-${n}`);
       if (pnl) pnl.style.display = n === idxTela ? "flex" : "none";
     });
-    limparBarrasInferiores();
+    corrigirSobreposicaoLayout();
   }
 
   function startLoop30() {
@@ -2670,7 +2710,7 @@ if ('serviceWorker' in navigator) {
   }
 
   async function syncFeed() {
-    limparBarrasInferiores();
+    corrigirSobreposicaoLayout();
     const stEl = document.getElementById("od-sync-txt");
     const diaOp = diaOp07h();
 
@@ -2713,7 +2753,7 @@ if ('serviceWorker' in navigator) {
   startLoop30();
   syncFeed();
   setInterval(syncFeed, 120000);
-  setInterval(limparBarrasInferiores, 4000);
+  setInterval(corrigirSobreposicaoLayout, 3000);
 })();
 </script>
 </body>
