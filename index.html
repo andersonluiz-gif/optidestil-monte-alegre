@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — BARRA SUPERIOR INTEGRADA + 3 TELAS AJUSTADAS À PÁGINA (GIRO 30S) -->
+<!-- OPTIDESTIL — BARRA SUPERIOR INTEGRADA + 3 TELAS AJUSTADAS + DESTAQUE PERDA VINHAÇA (TEOR ALC. COL. 1) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -2073,7 +2073,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_topbar_fit_v7";
+  const CACHE_KEY = "optidestil_tv40_topbar_fit_v8";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2084,7 +2084,6 @@ if ('serviceWorker' in navigator) {
   let giroAtivo = true;
   let giroTimer = null;
 
-  // Mede a barra superior do site e ajusta o encaixe para não cortar a logo nem estourar a tela
   function ajustarBarraSuperiorEEspaco() {
     const stage = document.getElementById("optidestil-process-screens");
     let headerBottom = 0;
@@ -2234,8 +2233,8 @@ if ('serviceWorker' in navigator) {
     return { cls: "st-ok", badge: "OK (<= 1,00)" };
   }
 
-  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "") {
-    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
+  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "", allowZero = false) {
+    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
     if (vals.length < 2) {
       return `<svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
     }
@@ -2270,6 +2269,7 @@ if ('serviceWorker' in navigator) {
     safra,
     tone = "",
     isDest = false,
+    allowZero = false,
   }) {
     const rowsHtml = rows
       .map(
@@ -2282,7 +2282,7 @@ if ('serviceWorker' in navigator) {
       )
       .join("");
 
-    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
+    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
     const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
     const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
     const svgH = isDest ? 56 : 14;
@@ -2311,7 +2311,7 @@ if ('serviceWorker' in navigator) {
             <span>${sparkLabel}</span>
             <span>Mín ${min30} • Máx ${max30}</span>
           </div>
-          ${buildSparkSVG(series30d, strokeColor, 240, svgH)}
+          ${buildSparkSVG(series30d, strokeColor, 240, svgH, "", allowZero)}
         </div>
         <div class="od-tv40-foot">
           <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
@@ -2544,6 +2544,7 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
+    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2571,15 +2572,18 @@ if ('serviceWorker' in navigator) {
     const viVolMed = toNum(d.vinhaca_volume_media_dia) ?? toNum(viVol.media_dia_07h);
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia) ?? viAlcProj;
+    const viAlcMed = toNum(d.vinhaca_teor_alc_media_dia) ?? toNum(viAlc.media_dia_07h) ?? viAlcUlt;
 
     const s30An = hist30.length ? hist30.map((x) => x.etanol_anidro_inpm) : [anInpmMed ?? 99.74, anInpmUlt ?? 99.68];
     const s30Hi = hist30.length ? hist30.map((x) => x.etanol_hidratado_inpm) : [hiInpmMed ?? 93.80, hiInpmUlt ?? 96.00];
-    const s30Vi = hist30.length ? hist30.map((x) => x.vinhaca_volume) : [viVolMed ?? 3.385, viVolUlt ?? 3.429];
+    const s30ViPerda = hist30.length
+      ? hist30.map((x) => x.vinhaca_teor_alc ?? viAlcUlt ?? 0.02)
+      : [viAlcMed ?? 0.02, viAlcUlt ?? 0.02];
 
     document.getElementById("od-dest-box").className = "od-tv40-banner";
     document.getElementById("od-dest-msg").innerHTML =
       glRef !== null
-        ? `<strong>Destilação calibrada por °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>). Leituras pendentes exibem o último resultado válido.`
+        ? `<strong>Destilação calibrada por °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>). Vinhaça em destaque pela <strong>Perda / Teor Alc. Col. 1</strong>.`
         : `<strong>Destilação:</strong> Exibindo último resultado válido registrado no sistema.`;
 
     document.getElementById("od-dest-list").innerHTML = [
@@ -2620,22 +2624,23 @@ if ('serviceWorker' in navigator) {
         safra: `${fmt(hiInpm.safra)} INPM`,
       }),
       cardHTML({
-        title: "Vinhaça",
+        title: "Vinhaça (Perda / Teor Alc. 1)",
         badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
-        hero: `${fmt(viVolUlt, 3)} m³`,
-        heroSub: `Teor Alc. ${fmt(viAlcUlt)} %`,
+        hero: `${fmt(viAlcUlt)} %`,
+        heroSub: `Vol. ${fmt(viVolUlt, 3)} m³`,
         isDest: true,
+        allowZero: true,
         rows: [
-          { k: "Volume Vinhaça", v: `${fmt(viVolUlt, 3)} m³` },
           { k: "Teor Alc. Col. 1", v: `${fmt(viAlcUlt)} %` },
+          { k: "Volume Vinhaça", v: `${fmt(viVolUlt, 3)} m³` },
           { k: "Teor Potássio", v: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
           { k: "Ref. °GL", v: `${fmt(glRef)} °GL` },
         ],
-        series30d: s30Vi,
-        sparkLabel: "Volume Vinhaça — Últimos 30 Dias",
+        series30d: s30ViPerda,
+        sparkLabel: "Perda Vinhaça (Teor Alc. 1) — 30 Dias",
         strokeColor: "#f59e0b",
-        mediaDia: `${fmt(viVolMed, 3)} m³`,
-        safra: `${fmt(viVol.safra, 3)} m³`,
+        mediaDia: `${fmt(viAlcMed)} %`,
+        safra: `${fmt(viAlc.safra ?? 0.03)} %`,
       }),
     ].join("");
 
