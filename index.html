@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — 3 TELAS PADRONIZADAS + DELTA ACIDEZ + ACIDEZ MOSTO ALIM + FALLBACK 2H -->
+<!-- OPTIDESTIL — TELA 1 RECONFIGURADA (3+2 LARGOS+2 SEPARADOS) + VIABILIDADE + DELTA ACIDEZ -->
 <section id="optidestil-process-screens" class="od-fit-stage" aria-label="Painel OptiDestil 3 Telas">
   <style>
     .od-fit-stage {
@@ -1526,6 +1526,39 @@ if ('serviceWorker' in navigator) {
     .od-fit-banner.st-warn .od-fit-dot { background: var(--warn); }
     .od-fit-banner.st-ok .od-fit-dot { background: var(--ok); }
 
+    /* Grade 6 colunas para permitir: 3 cartões (span 2 cada), 2 cartões largos ~1.5x (span 3 cada), 2 cartões na base (span 3 cada) */
+    .od-ferm-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .od-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .od-row-2-wide {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .od-row-2-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .od-row-3,
+      .od-row-2-wide,
+      .od-row-2-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .od-fit-grid3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1557,24 +1590,28 @@ if ('serviceWorker' in navigator) {
       min-width: 0;
     }
 
+    .od-fit-card.wide-15 {
+      padding: 12px 14px;
+    }
+
     .od-fit-card.dest {
       border-top-color: var(--amber);
     }
 
     .od-fit-card.st-crit {
-      border-color: rgba(239, 68, 68, 0.8);
+      border-color: rgba(239, 68, 68, 0.85);
       border-top: 3px solid var(--crit);
-      background: rgba(239, 68, 68, 0.11);
+      background: rgba(239, 68, 68, 0.12);
     }
 
     .od-fit-card.st-warn {
-      border-color: rgba(249, 115, 22, 0.8);
+      border-color: rgba(249, 115, 22, 0.85);
       border-top: 3px solid var(--warn);
-      background: rgba(249, 115, 22, 0.11);
+      background: rgba(249, 115, 22, 0.12);
     }
 
     .od-fit-card.st-ok {
-      border-color: rgba(34, 197, 94, 0.65);
+      border-color: rgba(34, 197, 94, 0.7);
       border-top: 3px solid var(--ok);
       background: rgba(34, 197, 94, 0.08);
     }
@@ -1612,6 +1649,18 @@ if ('serviceWorker' in navigator) {
     .od-fit-card.st-warn .od-fit-badge { background: var(--warn-bg); color: #fdba74; }
     .od-fit-card.st-ok .od-fit-badge { background: var(--ok-bg); color: #86efac; }
 
+    .od-fit-hero {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--txt);
+    }
+
+    .od-fit-card.st-crit .od-fit-hero { color: #f87171; }
+    .od-fit-card.st-warn .od-fit-hero { color: #fb923c; }
+    .od-fit-card.st-ok .od-fit-hero { color: #4ade80; }
+
     .od-fit-rows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1644,13 +1693,8 @@ if ('serviceWorker' in navigator) {
       white-space: nowrap;
     }
 
-    .od-fit-row.alert-val strong {
-      color: #fb923c;
-    }
-
-    .od-fit-row.crit-val strong {
-      color: #f87171;
-    }
+    .od-fit-row.alert-val strong { color: #fb923c; }
+    .od-fit-row.crit-val strong { color: #f87171; }
 
     .od-fit-spark {
       background: rgba(6, 10, 17, 0.65);
@@ -1702,7 +1746,7 @@ if ('serviceWorker' in navigator) {
       margin: 0;
     }
 
-    /* 3ª Tela padronizada dentro do quadro */
+    /* 3ª Tela */
     .od-sp3-wrap {
       background: var(--bg-1);
       border: 1px solid var(--line);
@@ -1858,16 +1902,20 @@ if ('serviceWorker' in navigator) {
     </div>
   </div>
 
-  <!-- TELA 1: FERMENTAÇÃO + DELTA ACIDEZ + LIMITE MOSTO ALIMENTAÇÃO <= 1,30 -->
+  <!-- TELA 1: 3 CARTÕES (MOSTO ALIM, MOSTO FERM, VINHO) + 2 LARGOS (LEITE PURO/TRATADO C/ VIABILIDADE) + 2 SEPARADOS (EFICIÊNCIA & DELTA ACIDEZ) -->
   <div id="od-pnl-0">
     <div id="od-ef-box" class="od-fit-banner">
       <span class="od-fit-dot"></span>
       <div id="od-ef-msg">Avaliando Eficiência Estequiométrica (0,6475) e Delta Acidez...</div>
     </div>
-    <div id="od-ferm-list" class="od-fit-grid3"></div>
+    <div id="od-ferm-stack" class="od-ferm-stack">
+      <div id="od-ferm-row1" class="od-row-3"></div>
+      <div id="od-ferm-row2" class="od-row-2-wide"></div>
+      <div id="od-ferm-row3" class="od-row-2-equal"></div>
+    </div>
   </div>
 
-  <!-- TELA 2: DESTILAÇÃO + CALIBRAÇÃO POR °GL -->
+  <!-- TELA 2: DESTILAÇÃO -->
   <div id="od-pnl-1" style="display:none;">
     <div id="od-dest-box" class="od-fit-banner">
       <span class="od-fit-dot"></span>
@@ -1980,8 +2028,8 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_fit_3screens_v3";
-  const LAST_VALID_KEY = "optidestil_last_valid_metrics_v1";
+  const CACHE_KEY = "optidestil_fit_3screens_v4";
+  const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
   const LIMITE_ACIDEZ_MOSTO_ALIM = 1.3;
@@ -2024,7 +2072,6 @@ if ('serviceWorker' in navigator) {
     return n.toFixed(dec).replace(".", ",");
   }
 
-  // Fallback para reaproveitar o último resultado válido caso o lançamento de 2h ainda não tenha ocorrido
   function applyLastValidFallback(payload) {
     const saved = JSON.parse(localStorage.getItem(LAST_VALID_KEY) || "{}");
     const out = JSON.parse(JSON.stringify(payload || {}));
@@ -2032,9 +2079,10 @@ if ('serviceWorker' in navigator) {
     out.destilacao = out.destilacao || {};
     out.comparativo = Array.isArray(out.comparativo) ? out.comparativo : [];
 
+    saved.comparativo = saved.comparativo || {};
     out.comparativo.forEach((row) => {
       if (!row || !row.chave) return;
-      const prevRow = saved.comparativo?.[row.chave] || {};
+      const prevRow = saved.comparativo[row.chave] || {};
       const curUlt = toNum(row.ultimo_lab) ?? toNum(row.boletim_dia);
       const curMed = toNum(row.media_dia_07h);
       if (curUlt !== null) {
@@ -2048,7 +2096,6 @@ if ('serviceWorker' in navigator) {
       } else if (toNum(prevRow.media) !== null) {
         row.media_dia_07h = toNum(prevRow.media);
       }
-      saved.comparativo = saved.comparativo || {};
       saved.comparativo[row.chave] = prevRow;
     });
 
@@ -2070,72 +2117,24 @@ if ('serviceWorker' in navigator) {
     return out;
   }
 
-  function avaliarStatusProcesso(ef, deltaAcidez, acMostoAlim) {
-    const efNum = toNum(ef);
-    const dAc = toNum(deltaAcidez);
-    const acAlim = toNum(acMostoAlim);
+  function classEficiencia(ef) {
+    const n = toNum(ef);
+    if (n === null) return { cls: "", badge: "AGUARDANDO" };
+    if (n < 80) return { cls: "st-crit", badge: "CRÍTICA (< 80%)" };
+    if (n <= 85) return { cls: "st-warn", badge: "ATENÇÃO (80–85%)" };
+    return { cls: "st-ok", badge: "IDEAL (> 85%)" };
+  }
 
-    const deltaAlto = dAc !== null && dAc > LIMITE_DELTA_ACIDEZ;
-    const deltaCritico = dAc !== null && dAc > 1.5;
-    const mostoAcAlto = acAlim !== null && acAlim > LIMITE_ACIDEZ_MOSTO_ALIM;
-    const efCritica = efNum !== null && efNum < 80;
-    const efAtencao = efNum !== null && efNum >= 80 && efNum <= 85;
-
-    let cls = "st-ok";
-    let badge = "IDEAL (> 85%)";
-    if (efCritica || deltaCritico) {
-      cls = "st-crit";
-      badge = efCritica ? "CRÍTICA (< 80%)" : "DELTA CRÍTICO (> 1,50)";
-    } else if (deltaAlto || mostoAcAlto || efAtencao) {
-      cls = "st-warn";
-      if (deltaAlto && mostoAcAlto) badge = "DELTA > 1,00 & ACIDEZ > 1,30";
-      else if (deltaAlto) badge = "DELTA ACIDEZ > 1,00";
-      else if (mostoAcAlto) badge = "ACIDEZ MOSTO > 1,30";
-      else badge = "ATENÇÃO (80–85%)";
-    } else if (efNum === null) {
-      cls = "";
-      badge = "AGUARDANDO";
-    }
-
-    const motivos = [];
-    if (efNum !== null) {
-      motivos.push(`Eficiência Estequiométrica: <strong>${fmt(efNum)}%</strong>`);
-    }
-    if (dAc !== null) {
-      motivos.push(`Delta Acidez (Ferm. − Mosto Alim.): <strong>${fmt(dAc)} g/L</strong> (máx. 1,00 g/L)`);
-    }
-    if (acAlim !== null) {
-      motivos.push(`Acidez H2SO4 Mosto Alim.: <strong>${fmt(acAlim)} g/L</strong> (máx. 1,30 g/L)`);
-    }
-
-    const justificativas = [];
-    if (deltaAlto) {
-      justificativas.push(
-        "Delta Acidez > 1,00 g/L indica aumento expressivo de acidez na fermentação (possível contaminação bacteriana ou perda de viabilidade/estresse da levedura, reduzindo conversão e elevando risco operacional)."
-      );
-    }
-    if (mostoAcAlto) {
-      justificativas.push(
-        "Acidez H2SO4 do Mosto Alimentação > 1,30 g/L indica excesso de ácido na alimentação ou mosto acidificado, elevando custo químico e risco de estresse da levedura e corrosão."
-      );
-    }
-    if (efCritica) {
-      justificativas.push("Eficiência abaixo de 80% requer revisão imediata da fermentação e alimentação.");
-    } else if (efAtencao) {
-      justificativas.push("Eficiência na faixa de 80–85% requer acompanhamento da conversão e qualidade do mosto.");
-    }
-
-    const msg =
-      `${motivos.join(" • ")}. ` +
-      (justificativas.length
-        ? justificativas.join(" ")
-        : "Parâmetros dentro da faixa esperada em relação ao fator 0,6475, Delta Acidez <= 1,00 g/L e Acidez Mosto Alim. <= 1,30 g/L.");
-
-    return { cls, badge, msg, deltaAlto, deltaCritico, mostoAcAlto };
+  function classDeltaAcidez(delta) {
+    const n = toNum(delta);
+    if (n === null) return { cls: "", badge: "AGUARDANDO" };
+    if (n > 1.5) return { cls: "st-crit", badge: "CRÍTICO (> 1,50)" };
+    if (n > LIMITE_DELTA_ACIDEZ) return { cls: "st-warn", badge: "ALERTA (> 1,00)" };
+    return { cls: "st-ok", badge: "OK (<= 1,00)" };
   }
 
   function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 26) {
-    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null);
+    const vals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     if (vals.length < 2) {
       return `<svg class="od-fit-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
     }
@@ -2160,6 +2159,7 @@ if ('serviceWorker' in navigator) {
   function cardHTML({
     title,
     badge,
+    hero = "",
     rows = [],
     series30d = [],
     sparkLabel = "Últimos 30 Dias",
@@ -2168,6 +2168,7 @@ if ('serviceWorker' in navigator) {
     safra,
     tone = "",
     isDest = false,
+    isWide15 = false,
     obs = ""
   }) {
     const rowsHtml = rows
@@ -2181,17 +2182,18 @@ if ('serviceWorker' in navigator) {
       )
       .join("");
 
-    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null);
+    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
     const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
 
     return `
-      <article class="od-fit-card ${isDest ? "dest" : ""} ${tone}">
+      <article class="od-fit-card ${isDest ? "dest" : ""} ${isWide15 ? "wide-15" : ""} ${tone}">
         <div>
           <div class="od-fit-card-top">
             <span class="od-fit-title">${title}</span>
             <span class="od-fit-badge">${badge || ""}</span>
           </div>
+          ${hero ? `<div class="od-fit-hero" style="margin-top:6px;">${hero}</div>` : ""}
           <div class="od-fit-rows" style="margin-top:6px;">
             ${rowsHtml}
           </div>
@@ -2262,12 +2264,15 @@ if ('serviceWorker' in navigator) {
     const lpPh = m("leite_puro_ph_mg_kg");
     const lpBrix = m("leite_puro_brix_pct");
     const lpGl = m("leite_puro_ogl_gl");
+    const lpViabUlt = toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia);
 
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
     const ltViab = m("leite_tratado_viabilidade_celular_pct");
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
+    const ltViabUlt = toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
+    const ltViabMed = toNum(ltViab.media_dia_07h) ?? ltViabUlt;
 
     const efUlt =
       toNum(f.eficiencia_estequiometrica_ultima) ??
@@ -2280,39 +2285,48 @@ if ('serviceWorker' in navigator) {
         ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
         : null);
 
-    const stInfo = avaliarStatusProcesso(efMed ?? efUlt, deltaAcMed ?? deltaAcUlt, acMostoAlimMed ?? acMostoAlimUlt);
-    document.getElementById("od-ef-box").className = `od-fit-banner ${stInfo.cls}`;
+    const efSt = classEficiencia(efMed ?? efUlt);
+    const deltaSt = classDeltaAcidez(deltaAcMed ?? deltaAcUlt);
+    const mostoAlimFlag = acMostoAlimUlt !== null && acMostoAlimUlt > LIMITE_ACIDEZ_MOSTO_ALIM ? "alert-val" : "";
+
+    const bannerTone =
+      efSt.cls === "st-crit" || deltaSt.cls === "st-crit"
+        ? "st-crit"
+        : efSt.cls === "st-warn" || deltaSt.cls === "st-warn" || mostoAlimFlag
+          ? "st-warn"
+          : efSt.cls;
+
+    document.getElementById("od-ef-box").className = `od-fit-banner ${bannerTone}`;
     document.getElementById("od-ef-msg").innerHTML =
-      `<strong>Status Fermentação — ${stInfo.badge}:</strong> ${stInfo.msg}`;
+      `<strong>Eficiência (${fmt(efMed ?? efUlt)}%) • Delta Acidez (${fmt(deltaAcMed ?? deltaAcUlt)} g/L, máx. 1,00) • Acidez Mosto Alim. (${fmt(acMostoAlimMed ?? acMostoAlimUlt)} g/L, máx. 1,30):</strong> ` +
+      `${deltaSt.cls ? "Delta Acidez acima do limite indica possível contaminação bacteriana ou perda de viabilidade na fermentação. " : ""}` +
+      `${mostoAlimFlag ? "Acidez do Mosto Alimentação acima de 1,30 g/L indica excesso de ácido/mosto acidificado. " : ""}` +
+      `Leituras sem envio na janela de 2h exibem o último resultado válido.`;
 
     const hist30 = Array.isArray(payload?.historico_30d) ? payload.historico_30d.slice(-30) : [];
-    const s30Art = hist30.length
-      ? hist30.map((x) => x.mosto_alimentacao_art)
-      : [artMed ?? 14.2, artUlt ?? 15.48];
+    const s30Art = hist30.length ? hist30.map((x) => x.mosto_alimentacao_art) : [artMed ?? 14.2, artUlt ?? 15.48];
     const s30MfGl = hist30.length
-      ? hist30.map((x) => x.mosto_fermentado_gl)
+      ? hist30.map((x) => x.mosto_fermentado_gl ?? x.vinho_gl)
       : [mfGlMed ?? 8.05, mfGlUlt ?? 8.58];
-    const s30VinhoGl = hist30.length
-      ? hist30.map((x) => x.vinho_gl)
-      : [vinhoGlMed ?? 8.15, vinhoGlUlt ?? 8.68];
-    const s30Ef = hist30.length
-      ? hist30.map((x) => x.eficiencia)
-      : [efMed ?? 85.48, efUlt ?? 86.60];
+    const s30VinhoGl = hist30.length ? hist30.map((x) => x.vinho_gl) : [vinhoGlMed ?? 8.15, vinhoGlUlt ?? 8.68];
+    const s30Ef = hist30.length ? hist30.map((x) => x.eficiencia) : [efMed ?? 85.48, efUlt ?? 86.60];
 
-    const mostoAlimFlag =
-      acMostoAlimUlt !== null && acMostoAlimUlt > LIMITE_ACIDEZ_MOSTO_ALIM ? "alert-val" : "";
-    const deltaFlag =
-      deltaAcUlt !== null && deltaAcUlt > 1.5
-        ? "crit-val"
-        : deltaAcUlt !== null && deltaAcUlt > LIMITE_DELTA_ACIDEZ
-          ? "alert-val"
-          : "";
+    const s30ViabPuro = hist30.length
+      ? hist30.map((x) => x.viabilidade_leite_puro ?? lpViabUlt ?? 81.5)
+      : [lpViabUlt ?? 81.2, lpViabUlt ?? 81.8];
+    const s30ViabTrat = hist30.length
+      ? hist30.map((x) => x.viabilidade_leite_tratado ?? ltViabUlt ?? 80.9)
+      : [ltViabMed ?? 80.6, ltViabUlt ?? 81.1];
+    const s30Delta = hist30.length
+      ? hist30.map((x) => x.delta_acidez ?? deltaAcUlt ?? 0.9)
+      : [deltaAcMed ?? 0.88, deltaAcUlt ?? 0.92];
 
-    document.getElementById("od-ferm-list").innerHTML = [
+    // Linha 1: Mosto Alimentação, Mosto Fermentado, Vinho
+    document.getElementById("od-ferm-row1").innerHTML = [
       cardHTML({
         title: "Mosto Alimentação",
-        badge: acMostoAlimUlt !== null && acMostoAlimUlt > LIMITE_ACIDEZ_MOSTO_ALIM ? "ACIDEZ > 1,30" : (maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim"),
-        tone: acMostoAlimUlt !== null && acMostoAlimUlt > LIMITE_ACIDEZ_MOSTO_ALIM ? "st-warn" : "",
+        badge: mostoAlimFlag ? "ACIDEZ > 1,30" : (maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim"),
+        tone: mostoAlimFlag ? "st-warn" : "",
         rows: [
           { k: "Brix", v: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))} %` },
           { k: "Pol", v: `${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))} %` },
@@ -2328,21 +2342,20 @@ if ('serviceWorker' in navigator) {
         safra: `ART ${fmt(maArt.safra)} %`,
       }),
       cardHTML({
-        title: "Mosto Fermentado & Delta Acidez",
-        badge: deltaAcUlt !== null && deltaAcUlt > LIMITE_DELTA_ACIDEZ ? `DELTA ${fmt(deltaAcUlt)}` : "Boletim",
-        tone: deltaAcUlt !== null && deltaAcUlt > 1.5 ? "st-crit" : (deltaAcUlt !== null && deltaAcUlt > LIMITE_DELTA_ACIDEZ ? "st-warn" : ""),
+        title: "Mosto Fermentado",
+        badge: mfGl.pct_safra ? `${fmt(mfGl.pct_safra, 1)}% Safra` : "Boletim",
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoFermUlt)} g/L` },
-          { k: "Delta Acidez", v: `${fmt(deltaAcUlt)} g/L`, flag: deltaFlag },
+          { k: "pH", v: fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia)) },
           { k: "Viabilidade", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))} %` },
-          { k: "°GL / pH", v: `${fmt(mfGlUlt)} °GL / ${fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia))}` },
+          { k: "°GL", v: `${fmt(mfGlUlt)} °GL` },
           { k: "ART Residual", v: `${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))} %` },
         ],
         series30d: s30MfGl,
         sparkLabel: "°GL Mosto — Últimos 30 Dias",
-        strokeColor: deltaAcUlt !== null && deltaAcUlt > LIMITE_DELTA_ACIDEZ ? "#f97316" : "#38bdf8",
-        mediaDia: `Delta ${fmt(deltaAcMed)} g/L`,
+        strokeColor: "#38bdf8",
+        mediaDia: `°GL ${fmt(mfGlMed)}`,
         safra: `°GL ${fmt(mfGl.safra)}`,
       }),
       cardHTML({
@@ -2360,17 +2373,22 @@ if ('serviceWorker' in navigator) {
         mediaDia: `°GL ${fmt(vinhoGlMed)}`,
         safra: `°GL ${fmt(vGl.safra)}`,
       }),
+    ].join("");
+
+    // Linha 2: 2 cartões largos (~1,5x) Leite Puro e Leite Tratado com gráfico de Viabilidade
+    document.getElementById("od-ferm-row2").innerHTML = [
       cardHTML({
         title: "Leite Puro",
         badge: "Boletim",
+        isWide15: true,
         rows: [
-          { k: "% Fermento", v: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
+          { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
           { k: "pH", v: fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia)) },
           { k: "Brix", v: `${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))} %` },
           { k: "°GL", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
         ],
-        series30d: s30VinhoGl,
-        sparkLabel: "Referência 30 Dias",
+        series30d: s30ViabPuro,
+        sparkLabel: "Viabilidade — Últimos 30 Dias",
         strokeColor: "#38bdf8",
         mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
         safra: `°GL ${fmt(lpGl.safra)}`,
@@ -2378,34 +2396,64 @@ if ('serviceWorker' in navigator) {
       cardHTML({
         title: "Leite Tratado",
         badge: "Boletim",
+        isWide15: true,
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
+          { k: "Viabilidade", v: `${fmt(ltViabUlt)} %` },
           { k: "pH", v: fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia)) },
-          { k: "Viabilidade", v: `${fmt(toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia))} %` },
           { k: "Brix / °GL", v: `${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}% / ${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))}°GL` },
         ],
-        series30d: s30VinhoGl,
-        sparkLabel: "Referência 30 Dias",
+        series30d: s30ViabTrat,
+        sparkLabel: "Viabilidade — Últimos 30 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `°GL ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}`,
+        mediaDia: `Viab. ${fmt(ltViabMed)} %`,
         safra: `°GL ${fmt(ltGl.safra)}`,
       }),
+    ].join("");
+
+    // Linha 3: 2 cartões separados -> Eficiência Estequiométrica e Delta Acidez
+    document.getElementById("od-ferm-row3").innerHTML = [
       cardHTML({
-        title: "Eficiência & Acidez (0,6475)",
-        badge: stInfo.badge,
-        tone: stInfo.cls,
+        title: "Eficiência Estequiométrica (0,6475)",
+        badge: efSt.badge,
+        hero: `${fmt(efUlt)} %`,
+        tone: efSt.cls,
         rows: [
-          { k: "Eficiência", v: `${fmt(efUlt)} %` },
-          { k: "Delta Acidez", v: `${fmt(deltaAcUlt)} g/L`, flag: deltaFlag },
-          { k: "Ac. Mosto Alim.", v: `${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
-          { k: "°GL / ART", v: `${fmt(vinhoGlUlt)} / ${fmt(artUlt)}%` },
+          { k: "Última", v: `${fmt(efUlt)} %` },
+          { k: "Média Dia 07h", v: `${fmt(efMed)} %` },
+          { k: "°GL Vinho", v: `${fmt(vinhoGlUlt)} °GL` },
+          { k: "ART Mosto", v: `${fmt(artUlt)} %` },
         ],
         series30d: s30Ef,
         sparkLabel: "Eficiência — Últimos 30 Dias",
-        strokeColor: stInfo.cls === "st-crit" ? "#ef4444" : stInfo.cls === "st-warn" ? "#f97316" : "#22c55e",
+        strokeColor: efSt.cls === "st-crit" ? "#ef4444" : efSt.cls === "st-warn" ? "#f97316" : "#22c55e",
         mediaDia: `${fmt(efMed)} %`,
         safra: "85,00 %",
-        obs: stInfo.msg,
+        obs: efSt.cls === "st-crit"
+          ? "Eficiência abaixo de 80%: verificar contaminação, viabilidade e alimentação."
+          : efSt.cls === "st-warn"
+            ? "Eficiência entre 80% e 85%: acompanhar conversão e acidez."
+            : "Eficiência dentro da faixa alvo em relação ao fator 0,6475.",
+      }),
+      cardHTML({
+        title: "Delta Acidez (Ferm. − Mosto Alim.)",
+        badge: deltaSt.badge,
+        hero: `${fmt(deltaAcUlt)} g/L`,
+        tone: deltaSt.cls,
+        rows: [
+          { k: "Ac. Mosto Ferm.", v: `${fmt(acMostoFermUlt)} g/L` },
+          { k: "Ac. Mosto Alim.", v: `${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
+          { k: "Limite Delta", v: "≤ 1,00 g/L" },
+          { k: "Limite Mosto Alim.", v: "≤ 1,30 g/L" },
+        ],
+        series30d: s30Delta,
+        sparkLabel: "Delta Acidez — Últimos 30 Dias",
+        strokeColor: deltaSt.cls === "st-crit" ? "#ef4444" : deltaSt.cls === "st-warn" ? "#f97316" : "#22c55e",
+        mediaDia: `${fmt(deltaAcMed)} g/L`,
+        safra: "≤ 1,00 g/L",
+        obs: deltaSt.cls
+          ? "Delta > 1,00 g/L indica aumento de acidez na fermentação (possível contaminação bacteriana ou perda de viabilidade)."
+          : "Delta de acidez dentro do limite operacional (≤ 1,00 g/L).",
       }),
     ].join("");
 
@@ -2498,7 +2546,7 @@ if ('serviceWorker' in navigator) {
       }),
     ].join("");
 
-    // Tela 3: Vazão Vinho & Pressão Coluna A
+    // Tela 3
     const fatorGl = glRef !== null ? Math.max(0.85, Math.min(1.15, glRef / 8.2)) : 1.0;
     const ap1V = (91.4 * fatorGl).toFixed(1);
     const ap2V = (52.6 * fatorGl).toFixed(1);
@@ -2518,7 +2566,7 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-val-ap1-p").textContent = ap1P;
     document.getElementById("od-val-ap2-p").textContent = ap2P;
 
-    const numsGl30 = s30VinhoGl.map((x) => toNum(x)).filter((x) => x !== null);
+    const numsGl30 = s30VinhoGl.map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     document.getElementById("od-sp-gl-range").textContent =
       numsGl30.length ? `Mín ${fmt(Math.min(...numsGl30))} • Máx ${fmt(Math.max(...numsGl30))}` : "--";
     document.getElementById("od-svg-gl30").outerHTML =
