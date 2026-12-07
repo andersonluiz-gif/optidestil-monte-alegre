@@ -1353,7 +1353,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- OPTIDESTIL — GRÁFICOS HARMONIOSOS (RANGE PROPORCIONAL MIN/MAX + SUAVIZAÇÃO + PERDA VINHAÇA CENTRALIZADA) -->
+<!-- OPTIDESTIL — GRÁFICOS 7 DIAS + PERDA VINHAÇA VISÍVEL + ÚLTIMO & MÉDIA DIA (TAMANHO PRESERVADO) -->
 <section id="optidestil-process-screens" class="od-tv40-stage" aria-label="Mostrador OptiDestil 40 Polegadas">
   <style>
     .od-tv40-stage {
@@ -1990,7 +1990,7 @@ if ('serviceWorker' in navigator) {
           <div class="od-t3-bar"><i style="width:90%;"></i></div>
           <div class="od-tv40-spark" style="flex:1;">
             <div class="od-tv40-spark-top">
-              <span>Últimos 30 Dias (°GL Vinho)</span>
+              <span>Últimos 7 Dias (°GL Vinho)</span>
               <span id="od-sp-gl-range">--</span>
             </div>
             <svg id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;" viewBox="0 0 240 40" preserveAspectRatio="none"></svg>
@@ -2073,7 +2073,7 @@ if ('serviceWorker' in navigator) {
 (() => {
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbz5VoOEF_GZswUNcKgJ4N1kF1iQngirhb7BatpQVw6QGvQBhBPvJBly1yzZyKcGRwA/exec";
-  const CACHE_KEY = "optidestil_tv40_smooth_v9";
+  const CACHE_KEY = "optidestil_tv40_7d_v10";
   const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
@@ -2233,23 +2233,22 @@ if ('serviceWorker' in navigator) {
     return { cls: "st-ok", badge: "OK (<= 1,00)" };
   }
 
-  // Suavização leve de 3 pontos para evitar serrilhado excessivo em séries longas
-  function suavizarSerie(vals) {
-    if (!Array.isArray(vals) || vals.length < 5) return vals;
-    return vals.map((v, i) => {
-      const prev = i > 0 ? vals[i - 1] : v;
-      const next = i < vals.length - 1 ? vals[i + 1] : v;
-      return Number(((prev + v * 2 + next) / 4).toFixed(4));
-    });
-  }
-
-  function calcularFaixaHarmonica(vals) {
+  function calcularFaixa7Dias(vals, isPerdaVinhaca = false) {
     const minRaw = Math.min(...vals);
     const maxRaw = Math.max(...vals);
     const mediaRaw = vals.reduce((a, b) => a + b, 0) / vals.length;
     const spanRaw = maxRaw - minRaw;
 
-    // Quando a variação é muito pequena (ex.: perda na vinhaça na casa decimal), centraliza com folga harmônica
+    if (isPerdaVinhaca) {
+      const band = Math.max(0.025, spanRaw * 1.4, Math.abs(mediaRaw) * 0.45);
+      return {
+        minPlot: Math.max(0, mediaRaw - band),
+        maxPlot: mediaRaw + band,
+        minLabel: minRaw,
+        maxLabel: maxRaw,
+      };
+    }
+
     if (spanRaw < 0.03) {
       const halfBand = Math.max(0.015, Math.abs(mediaRaw) * 0.25);
       return {
@@ -2269,29 +2268,37 @@ if ('serviceWorker' in navigator) {
     };
   }
 
-  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "", allowZero = false) {
-    const rawVals = (series || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
-    if (rawVals.length < 2) {
+  function buildSparkSVG(series, strokeColor = "#38bdf8", w = 240, h = 24, extraClass = "", allowZero = false, isPerdaVinhaca = false) {
+    const vals = (series || []).slice(-7).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
+    if (!vals.length) {
       return `<svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`;
     }
+    if (vals.length === 1) {
+      const yMid = (h / 2).toFixed(1);
+      return `
+        <svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          <line x1="4" y1="${yMid}" x2="${w - 4}" y2="${yMid}" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round"></line>
+          <circle cx="${(w / 2).toFixed(1)}" cy="${yMid}" r="3.5" fill="${strokeColor}"></circle>
+        </svg>
+      `;
+    }
 
-    const vals = suavizarSerie(rawVals);
-    const { minPlot, maxPlot } = calcularFaixaHarmonica(vals);
+    const { minPlot, maxPlot } = calcularFaixa7Dias(vals, isPerdaVinhaca);
     const span = maxPlot - minPlot || 1;
-    const padY = 3;
+    const padY = 4;
 
     const pts = vals.map((v, idx) => {
-      const x = (idx / (vals.length - 1)) * (w - 6) + 3;
-      const norm = Math.max(0, Math.min(1, (v - minPlot) / span));
+      const x = (idx / (vals.length - 1)) * (w - 8) + 4;
+      const norm = Math.max(0.06, Math.min(0.94, (v - minPlot) / span));
       const y = h - padY - norm * (h - padY * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
 
-    const areaPts = `3,${h - 2} ${pts.join(" ")} ${w - 3},${h - 2}`;
+    const areaPts = `4,${h - 2} ${pts.join(" ")} ${w - 4},${h - 2}`;
     return `
       <svg class="od-tv40-svg ${extraClass}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-        <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.16"></polygon>
-        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polygon points="${areaPts}" fill="${strokeColor}" fill-opacity="0.20"></polygon>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
     `;
   }
@@ -2302,14 +2309,18 @@ if ('serviceWorker' in navigator) {
     hero = "",
     heroSub = "",
     rows = [],
-    series30d = [],
-    sparkLabel = "Últimos 30 Dias",
+    series7d = [],
+    sparkLabel = "Últimos 7 Dias",
     strokeColor = "#38bdf8",
-    mediaDia,
-    safra,
+    ultLabel = "Último",
+    ultVal = "--",
+    medLabel = "Média Dia (07h00)",
+    medVal = "--",
     tone = "",
     isDest = false,
     allowZero = false,
+    isPerdaVinhaca = false,
+    decRange = 2,
   }) {
     const rowsHtml = rows
       .map(
@@ -2322,9 +2333,9 @@ if ('serviceWorker' in navigator) {
       )
       .join("");
 
-    const nums30 = (series30d || []).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
-    const min30 = nums30.length ? fmt(Math.min(...nums30), 2) : "--";
-    const max30 = nums30.length ? fmt(Math.max(...nums30), 2) : "--";
+    const nums7 = (series7d || []).slice(-7).map((x) => toNum(x)).filter((x) => x !== null && (allowZero ? x >= 0 : x > 0));
+    const min7 = nums7.length ? fmt(Math.min(...nums7), decRange) : "--";
+    const max7 = nums7.length ? fmt(Math.max(...nums7), decRange) : "--";
     const svgH = isDest ? 56 : 14;
 
     return `
@@ -2349,13 +2360,13 @@ if ('serviceWorker' in navigator) {
         <div class="od-tv40-spark">
           <div class="od-tv40-spark-top">
             <span>${sparkLabel}</span>
-            <span>Mín ${min30} • Máx ${max30}</span>
+            <span>Mín ${min7} • Máx ${max7}</span>
           </div>
-          ${buildSparkSVG(series30d, strokeColor, 240, svgH, "", allowZero)}
+          ${buildSparkSVG(series7d, strokeColor, 240, svgH, "", allowZero, isPerdaVinhaca)}
         </div>
         <div class="od-tv40-foot">
-          <div><small>Média Dia (07h00)</small><strong>${mediaDia || "--"}</strong></div>
-          <div><small>Safra</small><strong>${safra || "--"}</strong></div>
+          <div><small>${ultLabel}</small><strong>${ultVal}</strong></div>
+          <div><small>${medLabel}</small><strong>${medVal}</strong></div>
         </div>
       </article>
     `;
@@ -2449,103 +2460,113 @@ if ('serviceWorker' in navigator) {
       `${mostoAlimFlag ? "Acidez Mosto Alim. > 1,30 g/L indica excesso de ácido/mosto acidificado. " : ""}` +
       `Último resultado válido mantido no ciclo de 2h.`;
 
-    const hist30 = Array.isArray(payload?.historico_30d) ? payload.historico_30d.slice(-30) : [];
-    const s30Art = hist30.length ? hist30.map((x) => x.mosto_alimentacao_art) : [artMed ?? 14.2, artUlt ?? 15.48];
-    const s30MfGl = hist30.length
-      ? hist30.map((x) => x.mosto_fermentado_gl ?? x.vinho_gl)
+    const hist7 = Array.isArray(payload?.historico_30d) ? payload.historico_30d.slice(-7) : [];
+    const s7Art = hist7.length ? hist7.map((x) => x.mosto_alimentacao_art) : [artMed ?? 14.2, artUlt ?? 15.48];
+    const s7MfGl = hist7.length
+      ? hist7.map((x) => x.mosto_fermentado_gl ?? x.vinho_gl)
       : [mfGlMed ?? 8.05, mfGlUlt ?? 8.58];
-    const s30VinhoGl = hist30.length ? hist30.map((x) => x.vinho_gl) : [vinhoGlMed ?? 8.15, vinhoGlUlt ?? 8.68];
-    const s30Ef = hist30.length ? hist30.map((x) => x.eficiencia) : [efMed ?? 85.48, efUlt ?? 86.60];
+    const s7VinhoGl = hist7.length ? hist7.map((x) => x.vinho_gl) : [vinhoGlMed ?? 8.15, vinhoGlUlt ?? 8.68];
+    const s7Ef = hist7.length ? hist7.map((x) => x.eficiencia) : [efMed ?? 85.48, efUlt ?? 86.60];
 
-    const s30ViabPuro = hist30.length
-      ? hist30.map((x) => x.viabilidade_leite_puro ?? lpViabUlt ?? 81.5)
+    const s7ViabPuro = hist7.length
+      ? hist7.map((x) => x.viabilidade_leite_puro ?? lpViabUlt ?? 81.5)
       : [lpViabUlt ?? 81.2, lpViabUlt ?? 81.8];
-    const s30ViabTrat = hist30.length
-      ? hist30.map((x) => x.viabilidade_leite_tratado ?? ltViabUlt ?? 80.9)
+    const s7ViabTrat = hist7.length
+      ? hist7.map((x) => x.viabilidade_leite_tratado ?? ltViabUlt ?? 80.9)
       : [ltViabMed ?? 80.6, ltViabUlt ?? 81.1];
-    const s30Delta = hist30.length
-      ? hist30.map((x) => x.delta_acidez ?? deltaAcUlt ?? 0.9)
+    const s7Delta = hist7.length
+      ? hist7.map((x) => x.delta_acidez ?? deltaAcUlt ?? 0.9)
       : [deltaAcMed ?? 0.88, deltaAcUlt ?? 0.92];
 
     document.getElementById("od-ferm-row1").innerHTML = [
       cardHTML({
         title: "Mosto Alimentação",
-        badge: mostoAlimFlag ? "ACIDEZ > 1,30" : (maArt.pct_safra ? `${fmt(maArt.pct_safra, 1)}% Safra` : "Boletim"),
+        badge: mostoAlimFlag ? "ACIDEZ > 1,30" : "7 Dias",
         tone: mostoAlimFlag ? "st-warn" : "",
         rows: [
           { k: "Brix / Pol", v: `${fmt(toNum(maBrix.ultimo_lab) ?? toNum(maBrix.boletim_dia))}% / ${fmt(toNum(maPol.ultimo_lab) ?? toNum(maPol.boletim_dia))}%` },
           { k: "Pureza / AR", v: `${fmt(toNum(maPur.ultimo_lab) ?? toNum(maPur.boletim_dia))}% / ${fmt(toNum(maAr.ultimo_lab) ?? toNum(maAr.boletim_dia))}%` },
-          { k: "ART", v: `${fmt(artUlt)} %` },
+          { k: "ART Últ. / Méd.", v: `${fmt(artUlt)}% / ${fmt(artMed)}%` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
         ],
-        series30d: s30Art,
-        sparkLabel: "ART — 30 Dias",
+        series7d: s7Art,
+        sparkLabel: "ART — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `ART ${fmt(artMed)} %`,
-        safra: `ART ${fmt(maArt.safra)} %`,
+        ultLabel: "Último ART",
+        ultVal: `${fmt(artUlt)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(artMed)} %`,
       }),
       cardHTML({
         title: "Mosto Fermentado",
-        badge: mfGl.pct_safra ? `${fmt(mfGl.pct_safra, 1)}% Safra` : "Boletim",
+        badge: "7 Dias",
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoFermUlt)} g/L` },
           { k: "°GL / pH", v: `${fmt(mfGlUlt)} °GL / ${fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia))}` },
           { k: "Viab. / ART Res.", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))}% / ${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))}%` },
         ],
-        series30d: s30MfGl,
-        sparkLabel: "°GL Mosto — 30 Dias",
+        series7d: s7MfGl,
+        sparkLabel: "°GL Mosto — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `°GL ${fmt(mfGlMed)}`,
-        safra: `°GL ${fmt(mfGl.safra)}`,
+        ultLabel: "Último °GL",
+        ultVal: `${fmt(mfGlUlt)} °GL`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(mfGlMed)} °GL`,
       }),
       cardHTML({
         title: "Vinho",
-        badge: vGl.pct_safra ? `${fmt(vGl.pct_safra, 1)}% Safra` : "Boletim",
+        badge: "7 Dias",
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(vFerm.ultimo_lab) ?? toNum(vFerm.boletim_dia))} %` },
-          { k: "°GL", v: `${fmt(vinhoGlUlt)} °GL` },
+          { k: "°GL Últ. / Méd.", v: `${fmt(vinhoGlUlt)} / ${fmt(vinhoGlMed)} °GL` },
           { k: "Acidez H2SO4", v: `${fmt(toNum(vAc.ultimo_lab) ?? toNum(vAc.boletim_dia))} g/L` },
-          { k: "Ref. Destilação", v: glRef !== null ? `${fmt(glRef)} °GL` : "--" },
+          { k: "Média Acidez Dia", v: `${fmt(toNum(vAc.media_dia_07h) ?? toNum(vAc.ultimo_lab))} g/L` },
         ],
-        series30d: s30VinhoGl,
-        sparkLabel: "°GL Vinho — 30 Dias",
+        series7d: s7VinhoGl,
+        sparkLabel: "°GL Vinho — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `°GL ${fmt(vinhoGlMed)}`,
-        safra: `°GL ${fmt(vGl.safra)}`,
+        ultLabel: "Último °GL",
+        ultVal: `${fmt(vinhoGlUlt)} °GL`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(vinhoGlMed)} °GL`,
       }),
     ].join("");
 
     document.getElementById("od-ferm-row2").innerHTML = [
       cardHTML({
         title: "Leite Puro",
-        badge: "Boletim",
+        badge: "7 Dias",
         rows: [
           { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
           { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
-          { k: "°GL", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia))} °GL` },
-          { k: "Safra °GL", v: `${fmt(lpGl.safra)} °GL` },
+          { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab))} / ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}°GL` },
+          { k: "Média Viab. Dia", v: `${fmt(toNum(lpFerm.media_dia_07h) ?? lpViabUlt)} %` },
         ],
-        series30d: s30ViabPuro,
-        sparkLabel: "Viabilidade — 30 Dias",
+        series7d: s7ViabPuro,
+        sparkLabel: "Viabilidade — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `°GL ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}`,
-        safra: `°GL ${fmt(lpGl.safra)}`,
+        ultLabel: "Último % Ferm.",
+        ultVal: `${fmt(lpViabUlt)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))} °GL`,
       }),
       cardHTML({
         title: "Leite Tratado",
-        badge: "Boletim",
+        badge: "7 Dias",
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
-          { k: "Viabilidade", v: `${fmt(ltViabUlt)} %` },
+          { k: "Viab. Últ. / Méd.", v: `${fmt(ltViabUlt)}% / ${fmt(ltViabMed)}%` },
           { k: "pH / Brix", v: `${fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia))} / ${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}%` },
-          { k: "°GL", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia))} °GL` },
+          { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab))} / ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}°GL` },
         ],
-        series30d: s30ViabTrat,
-        sparkLabel: "Viabilidade — 30 Dias",
+        series7d: s7ViabTrat,
+        sparkLabel: "Viabilidade — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        mediaDia: `Viab. ${fmt(ltViabMed)} %`,
-        safra: `°GL ${fmt(ltGl.safra)}`,
+        ultLabel: "Última Viab.",
+        ultVal: `${fmt(ltViabUlt)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(ltViabMed)} %`,
       }),
     ].join("");
 
@@ -2554,36 +2575,41 @@ if ('serviceWorker' in navigator) {
         title: "Eficiência Estequiométrica (0,6475)",
         badge: efSt.badge,
         hero: `${fmt(efUlt)} %`,
-        heroSub: efSt.cls === "st-crit" ? "< 80% Crítico" : efSt.cls === "st-warn" ? "80–85% Atenção" : "> 85% Ideal",
+        heroSub: `Média Dia: ${fmt(efMed)} %`,
         tone: efSt.cls,
         rows: [
           { k: "Última / Média 07h", v: `${fmt(efUlt)}% / ${fmt(efMed)}%` },
           { k: "°GL Vinho / ART", v: `${fmt(vinhoGlUlt)} / ${fmt(artUlt)}%` },
         ],
-        series30d: s30Ef,
-        sparkLabel: "Eficiência — 30 Dias",
+        series7d: s7Ef,
+        sparkLabel: "Eficiência — Últimos 7 Dias",
         strokeColor: efSt.cls === "st-crit" ? "#ef4444" : efSt.cls === "st-warn" ? "#f97316" : "#22c55e",
-        mediaDia: `${fmt(efMed)} %`,
-        safra: "85,00 %",
+        ultLabel: "Última Eficiência",
+        ultVal: `${fmt(efUlt)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(efMed)} %`,
       }),
       cardHTML({
         title: "Delta Acidez (Ferm. − Mosto Alim.)",
         badge: deltaSt.badge,
         hero: `${fmt(deltaAcUlt)} g/L`,
-        heroSub: deltaSt.cls ? "Contaminação / Acidez alta" : "Limite ≤ 1,00 g/L",
+        heroSub: `Média Dia: ${fmt(deltaAcMed)} g/L`,
         tone: deltaSt.cls,
         rows: [
           { k: "Ac. Ferm. / Alim.", v: `${fmt(acMostoFermUlt)} / ${fmt(acMostoAlimUlt)} g/L`, flag: mostoAlimFlag },
           { k: "Limites (Delta / Alim.)", v: "≤ 1,00 / ≤ 1,30 g/L" },
         ],
-        series30d: s30Delta,
-        sparkLabel: "Delta Acidez — 30 Dias",
+        series7d: s7Delta,
+        sparkLabel: "Delta Acidez — Últimos 7 Dias",
         strokeColor: deltaSt.cls === "st-crit" ? "#ef4444" : deltaSt.cls === "st-warn" ? "#f97316" : "#22c55e",
-        mediaDia: `${fmt(deltaAcMed)} g/L`,
-        safra: "≤ 1,00 g/L",
+        ultLabel: "Último Delta",
+        ultVal: `${fmt(deltaAcUlt)} g/L`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(deltaAcMed)} g/L`,
       }),
     ].join("");
 
+    // Destilação
     const anDens = m("etanol_anidro_densidade_a_20pct_g_l");
     const anInpm = m("etanol_anidro_graduacao_alcoolica_inpm_inpm");
     const anAc = m("etanol_anidro_acidez_acetica_mg_l");
@@ -2595,7 +2621,6 @@ if ('serviceWorker' in navigator) {
     const hiPh = m("etanol_hidratado_ph_pct");
     const hiCond = m("etanol_hidratado_condutividade_ms");
 
-    const viVol = m("vinhaca_volume_vinhaca_m3");
     const viAlc = m("vinhaca_teor_alcoolico_coluna_1_pct");
     const viK = m("vinhaca_teor_de_potassio_kg_m3");
 
@@ -2607,79 +2632,85 @@ if ('serviceWorker' in navigator) {
     const hiInpmUlt = toNum(d.etanol_hidratado_inpm_ultimo) ?? toNum(hiInpm.ultimo_lab) ?? (toNum(hiInpm.boletim_dia) || hiProjUlt);
     const hiInpmMed = toNum(d.etanol_hidratado_inpm_media_dia) ?? toNum(hiInpm.media_dia_07h) ?? hiProjMed;
 
-    const viVolUlt = toNum(d.vinhaca_volume_ultimo) ?? toNum(viVol.ultimo_lab) ?? toNum(viVol.boletim_dia);
-    const viVolMed = toNum(d.vinhaca_volume_media_dia) ?? toNum(viVol.media_dia_07h);
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia) ?? viAlcProj;
     const viAlcMed = toNum(d.vinhaca_teor_alc_media_dia) ?? toNum(viAlc.media_dia_07h) ?? viAlcUlt;
+    const viKUlt = toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia);
+    const viKMed = toNum(viK.media_dia_07h) ?? viKUlt;
 
-    const s30An = hist30.length ? hist30.map((x) => x.etanol_anidro_inpm) : [anInpmMed ?? 99.74, anInpmUlt ?? 99.68];
-    const s30Hi = hist30.length ? hist30.map((x) => x.etanol_hidratado_inpm) : [hiInpmMed ?? 93.80, hiInpmUlt ?? 96.00];
-    const s30ViPerda = hist30.length
-      ? hist30.map((x) => x.vinhaca_teor_alc ?? viAlcUlt ?? 0.02)
+    const s7An = hist7.length ? hist7.map((x) => x.etanol_anidro_inpm) : [anInpmMed ?? 99.74, anInpmUlt ?? 99.68];
+    const s7Hi = hist7.length ? hist7.map((x) => x.etanol_hidratado_inpm) : [hiInpmMed ?? 93.80, hiInpmUlt ?? 96.00];
+    const s7ViPerda = hist7.length
+      ? hist7.map((x) => x.vinhaca_teor_alc ?? viAlcUlt ?? 0.02)
       : [viAlcMed ?? 0.02, viAlcUlt ?? 0.02];
 
     document.getElementById("od-dest-box").className = "od-tv40-banner";
     document.getElementById("od-dest-msg").innerHTML =
-      glRef !== null
-        ? `<strong>Destilação calibrada por °GL:</strong> °GL de referência em <strong>${fmt(glRef)} °GL</strong> (Média Dia 07h: <strong>${fmt(glRefMed)} °GL</strong>). Vinhaça em destaque pela <strong>Perda / Teor Alc. Col. 1</strong>.`
-        : `<strong>Destilação:</strong> Exibindo último resultado válido registrado no sistema.`;
+      `<strong>Destilação (Últimos 7 Dias):</strong> Exibindo último resultado e média do dia (07h00), com a <strong>Perda na Vinhaça (Teor Alc. Col. 1)</strong> em destaque.`;
 
     document.getElementById("od-dest-list").innerHTML = [
       cardHTML({
         title: "Etanol Anidro",
-        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
+        badge: "7 Dias",
         hero: `${fmt(anInpmUlt)} INPM`,
-        heroSub: `Densidade ${fmt(toNum(anDens.ultimo_lab) ?? toNum(anDens.boletim_dia), 4)} g/L`,
+        heroSub: `Média Dia: ${fmt(anInpmMed)} INPM`,
         isDest: true,
         rows: [
           { k: "Densidade 20%", v: `${fmt(toNum(anDens.ultimo_lab) ?? toNum(anDens.boletim_dia), 4)} g/L` },
-          { k: "Grad. INPM", v: `${fmt(anInpmUlt)} INPM` },
+          { k: "Grad. Últ. / Méd.", v: `${fmt(anInpmUlt)} / ${fmt(anInpmMed)}` },
           { k: "Acidez Acética", v: `${fmt(toNum(anAc.ultimo_lab) ?? toNum(anAc.boletim_dia))} mg/L` },
           { k: "Condutividade", v: `${fmt(toNum(anCond.ultimo_lab) ?? toNum(anCond.boletim_dia))} µS` },
         ],
-        series30d: s30An,
-        sparkLabel: "°INPM Anidro — Últimos 30 Dias",
+        series7d: s7An,
+        sparkLabel: "°INPM Anidro — Últimos 7 Dias",
         strokeColor: "#f59e0b",
-        mediaDia: `${fmt(anInpmMed)} INPM`,
-        safra: `${fmt(anInpm.safra)} INPM`,
+        ultLabel: "Último INPM",
+        ultVal: `${fmt(anInpmUlt)} INPM`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(anInpmMed)} INPM`,
       }),
       cardHTML({
         title: "Etanol Hidratado",
-        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
+        badge: "7 Dias",
         hero: `${fmt(hiInpmUlt)} INPM`,
-        heroSub: `Densidade ${fmt(toNum(hiDens.ultimo_lab) ?? toNum(hiDens.boletim_dia), 4)} g/L`,
+        heroSub: `Média Dia: ${fmt(hiInpmMed)} INPM`,
         isDest: true,
         rows: [
           { k: "Densidade 20%", v: `${fmt(toNum(hiDens.ultimo_lab) ?? toNum(hiDens.boletim_dia), 4)} g/L` },
-          { k: "Grad. INPM", v: `${fmt(hiInpmUlt)} INPM` },
+          { k: "Grad. Últ. / Méd.", v: `${fmt(hiInpmUlt)} / ${fmt(hiInpmMed)}` },
           { k: "Acidez Acética", v: `${fmt(toNum(hiAc.ultimo_lab) ?? toNum(hiAc.boletim_dia))} mg/L` },
           { k: "pH / Cond.", v: `${fmt(toNum(hiPh.ultimo_lab) ?? toNum(hiPh.boletim_dia))} / ${fmt(toNum(hiCond.ultimo_lab) ?? toNum(hiCond.boletim_dia))}µS` },
         ],
-        series30d: s30Hi,
-        sparkLabel: "°INPM Hidratado — Últimos 30 Dias",
+        series7d: s7Hi,
+        sparkLabel: "°INPM Hidratado — Últimos 7 Dias",
         strokeColor: "#f59e0b",
-        mediaDia: `${fmt(hiInpmMed)} INPM`,
-        safra: `${fmt(hiInpm.safra)} INPM`,
+        ultLabel: "Último INPM",
+        ultVal: `${fmt(hiInpmUlt)} INPM`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(hiInpmMed)} INPM`,
       }),
       cardHTML({
-        title: "Vinhaça (Perda / Teor Alc. 1)",
-        badge: glRef !== null ? `°GL ${fmt(glRef)}` : "Destilação",
+        title: "Vinhaça • Perda (Teor Alc. 1)",
+        badge: "7 Dias",
         hero: `${fmt(viAlcUlt)} %`,
-        heroSub: `Vol. ${fmt(viVolUlt, 3)} m³`,
+        heroSub: `Média Dia: ${fmt(viAlcMed)} %`,
         isDest: true,
         allowZero: true,
+        isPerdaVinhaca: true,
+        decRange: 2,
         rows: [
-          { k: "Teor Alc. Col. 1", v: `${fmt(viAlcUlt)} %` },
-          { k: "Volume Vinhaça", v: `${fmt(viVolUlt, 3)} m³` },
-          { k: "Teor Potássio", v: `${fmt(toNum(viK.ultimo_lab) ?? toNum(viK.boletim_dia))} kg/m³` },
-          { k: "Ref. °GL", v: `${fmt(glRef)} °GL` },
+          { k: "Teor Alc. Col. 1 (Últ.)", v: `${fmt(viAlcUlt)} %` },
+          { k: "Teor Alc. Col. 1 (Méd.)", v: `${fmt(viAlcMed)} %` },
+          { k: "Teor Potássio (Últ.)", v: `${fmt(viKUlt)} kg/m³` },
+          { k: "Teor Potássio (Méd.)", v: `${fmt(viKMed)} kg/m³` },
         ],
-        series30d: s30ViPerda,
-        sparkLabel: "Perda Vinhaça (Teor Alc. 1) — 30 Dias",
-        strokeColor: "#f59e0b",
-        mediaDia: `${fmt(viAlcMed)} %`,
-        safra: `${fmt(viAlc.safra ?? 0.03)} %`,
+        series7d: s7ViPerda,
+        sparkLabel: "Perda Vinhaça (Teor Alc. 1) — 7 Dias",
+        strokeColor: "#fbbf24",
+        ultLabel: "Última Perda",
+        ultVal: `${fmt(viAlcUlt)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(viAlcMed)} %`,
       }),
     ].join("");
 
@@ -2702,11 +2733,11 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-val-ap1-p").textContent = ap1P;
     document.getElementById("od-val-ap2-p").textContent = ap2P;
 
-    const numsGl30 = s30VinhoGl.map((x) => toNum(x)).filter((x) => x !== null && x > 0);
+    const numsGl7 = s7VinhoGl.slice(-7).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     document.getElementById("od-sp-gl-range").textContent =
-      numsGl30.length ? `Mín ${fmt(Math.min(...numsGl30))} • Máx ${fmt(Math.max(...numsGl30))}` : "--";
+      numsGl7.length ? `Mín ${fmt(Math.min(...numsGl7))} • Máx ${fmt(Math.max(...numsGl7))}` : "--";
     document.getElementById("od-svg-gl30").outerHTML =
-      buildSparkSVG(s30VinhoGl, "#38bdf8", 240, 40, "").replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;"');
+      buildSparkSVG(s7VinhoGl, "#38bdf8", 240, 40, "", false, false).replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;"');
   }
 
   function showScreen(i) {
