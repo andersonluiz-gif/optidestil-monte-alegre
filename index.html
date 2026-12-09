@@ -1994,7 +1994,7 @@ if ('serviceWorker' in navigator) {
               <span>Últimos 7 Dias (°GL Vinho)</span>
               <span id="od-sp-gl-range">--</span>
             </div>
-            <svg id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;" viewBox="0 0 240 40" preserveAspectRatio="none"></svg>
+            <svg class="od-tv40-svg od-svg-gl30-init" style="flex:1;height:40px;" viewBox="0 0 240 40" preserveAspectRatio="none"></svg>
           </div>
           <div class="od-t3-foot">
             <span style="color:#fb923c;" id="od-val-perda">Perda Vinhaça: 0.020%</span>
@@ -2737,8 +2737,13 @@ if ('serviceWorker' in navigator) {
     const numsGl7 = s7VinhoGl.slice(-7).map((x) => toNum(x)).filter((x) => x !== null && x > 0);
     document.getElementById("od-sp-gl-range").textContent =
       numsGl7.length ? `Mín ${fmt(Math.min(...numsGl7))} • Máx ${fmt(Math.max(...numsGl7))}` : "--";
-    document.getElementById("od-svg-gl30").outerHTML =
-      buildSparkSVG(s7VinhoGl, "#38bdf8", 240, 40, "", false, false).replace('class="od-tv40-svg "', 'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;"');
+    const curGlSvg = document.getElementById("od-svg-gl30") || document.querySelector(".od-svg-gl30-init");
+    if (curGlSvg) {
+      curGlSvg.outerHTML = buildSparkSVG(s7VinhoGl, "#38bdf8", 240, 40, "", false, false).replace(
+        'class="od-tv40-svg "',
+        'id="od-svg-gl30" class="od-tv40-svg" style="flex:1;height:40px;"'
+      );
+    }
   }
 
   function showScreen(i) {
@@ -2767,8 +2772,10 @@ if ('serviceWorker' in navigator) {
   window.odToggleRot30 = function () {
     giroAtivo = !giroAtivo;
     const btn = document.getElementById("od-btn-rot");
-    btn.classList.toggle("paused", !giroAtivo);
-    btn.textContent = giroAtivo ? "Giro 30s: ATIVO" : "Giro 30s: PAUSADO";
+    if (btn) {
+      btn.classList.toggle("paused", !giroAtivo);
+      btn.textContent = giroAtivo ? "Giro 30s: ATIVO" : "Giro 30s: PAUSADO";
+    }
     startLoop30();
   };
 
