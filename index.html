@@ -1343,7 +1343,8 @@ recalcularTudo();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').then(function() {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+      if (reg && typeof reg.update === 'function') reg.update();
       const b = document.getElementById('badge-db');
       if (b && !b.textContent.includes('PWA')) {
         b.textContent = 'PWA ' + b.textContent;
@@ -2817,7 +2818,14 @@ if ('serviceWorker' in navigator) {
     }
 
     try {
-      const resp = await fetch(`${FEED_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const resp = await fetch(`${FEED_URL}?t=${Date.now()}`, {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Pragma": "no-cache"
+        }
+      });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const fresh = await resp.json();
 
@@ -2832,9 +2840,9 @@ if ('serviceWorker' in navigator) {
 
       renderAll(fresh);
       const hr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      stEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
+      if (stEl) stEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
     } catch (_) {
-      stEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
+      if (stEl) stEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
     }
   }
 
