@@ -2824,17 +2824,28 @@ if ('serviceWorker' in navigator) {
       return;
     }
 
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const toId = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+
     try {
-      const resp = await fetch(`${FEED_URL}?t=${Date.now()}`, {
+      const resp = await fetch(`${FEED_URL}${FEED_URL.includes("?") ? "&" : "?"}t=${Date.now()}`, {
         method: "GET",
         cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined,
         headers: {
           "Cache-Control": "no-cache, no-store, must-revalidate",
           "Pragma": "no-cache"
         }
       });
+      if (toId) clearTimeout(toId);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const fresh = await resp.json();
+      const txtResp = await resp.text();
+      let fresh;
+      try {
+        fresh = JSON.parse(txtResp);
+      } catch (parseErr) {
+        throw new Error("Resposta não é JSON válido");
+      }
 
       localStorage.setItem(
         CACHE_KEY,
@@ -2848,8 +2859,12 @@ if ('serviceWorker' in navigator) {
       renderAll(fresh);
       const hr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       if (stEl) stEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
-    } catch (_) {
-      if (stEl) stEl.textContent = `Cache Local • Dia 07h: ${diaOp}`;
+    } catch (err) {
+      if (toId) clearTimeout(toId);
+      const motivo = err && err.name === "AbortError"
+        ? "Timeout (Apps Script)"
+        : (err && err.message ? err.message : "Falha de rede");
+      if (stEl) stEl.textContent = `Cache Local • Dia 07h: ${diaOp} (${motivo})`;
     }
   }
 
