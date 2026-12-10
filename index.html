@@ -1944,7 +1944,7 @@ if ('serviceWorker' in navigator) {
       </button>
       <span class="od-tv40-pill">Meta 2h: 07:00..05:00</span>
       <span class="od-tv40-pill">Reset 07h00</span>
-      <span id="od-sync-txt">Sincronizando...</span>
+      <button type="button" class="od-tv40-btn" onclick="odForceSyncFeed()">Atualizar</button><span id="od-sync-txt">Sincronizando...</span>
     </div>
   </div>
 
@@ -2072,6 +2072,7 @@ if ('serviceWorker' in navigator) {
 
 <script>
 (() => {
+  const SPREADSHEET_ID = "1l4kIwSklesicymXiZgJqbg4QvfxsG3KcqZAsITs70A8";
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbyOLIsnYHFSEH1wnDQ_UBYMNOa0_sgjPMIEw9CaXMYYxjSIsfosMtiNWrWkNHfRNj8/exec";
   const CACHE_KEY = "optidestil_tv40_7d_v10";
@@ -2806,6 +2807,45 @@ if ('serviceWorker' in navigator) {
     return copy;
   }
 
+  function fetchJsonp(url, timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+      const cbName = "odCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      const scr = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("Timeout JSONP"));
+      }, timeoutMs);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (_) {}
+        if (scr && scr.parentNode) scr.parentNode.removeChild(scr);
+      }
+      window[cbName] = (data) => {
+        cleanup();
+        if (data && typeof data === "object") resolve(data);
+        else reject(new Error("JSONP sem dados"));
+      };
+      scr.onerror = () => {
+        cleanup();
+        reject(new Error("Erro script JSONP"));
+      };
+      const sep = url.includes("?") ? "&" : "?";
+      scr.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+      document.body.appendChild(scr);
+    });
+  }
+
+  async function fetchViaAppsScript(ctrl) {
+    const resp = await fetch(`${FEED_URL}${FEED_URL.includes("?") ? "&" : "?"}t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const txtResp = await resp.text();
+    return JSON.parse(txtResp);
+  }
+
   async function syncFeed() {
     ajustarBarraSuperiorEEspaco();
     const stEl = document.getElementById("od-sync-txt");
@@ -2820,32 +2860,22 @@ if ('serviceWorker' in navigator) {
     }
 
     if (!navigator.onLine) {
-      stEl.textContent = `Offline • Dia 07h: ${diaOp}`;
+      if (stEl) stEl.textContent = `Offline • Dia 07h: ${diaOp}`;
       return;
     }
 
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const toId = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    const toId = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
 
     try {
-      const resp = await fetch(`${FEED_URL}${FEED_URL.includes("?") ? "&" : "?"}t=${Date.now()}`, {
-        method: "GET",
-        cache: "no-store",
-        signal: ctrl ? ctrl.signal : undefined,
-        headers: {
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          "Pragma": "no-cache"
-        }
-      });
-      if (toId) clearTimeout(toId);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const txtResp = await resp.text();
-      let fresh;
+      let fresh = null;
       try {
-        fresh = JSON.parse(txtResp);
-      } catch (parseErr) {
-        throw new Error("Resposta não é JSON válido");
+        fresh = await fetchViaAppsScript(ctrl);
+      } catch (_) {
+        fresh = await fetchJsonp(FEED_URL, 10000);
       }
+      if (toId) clearTimeout(toId);
+      if (!fresh || typeof fresh !== "object") throw new Error("Payload inválido");
 
       localStorage.setItem(
         CACHE_KEY,
@@ -2862,12 +2892,13 @@ if ('serviceWorker' in navigator) {
     } catch (err) {
       if (toId) clearTimeout(toId);
       const motivo = err && err.name === "AbortError"
-        ? "Timeout (Apps Script)"
-        : (err && err.message ? err.message : "Falha de rede");
+        ? "Timeout Apps Script"
+        : (err && err.message ? err.message : "Acesso restrito/rede");
       if (stEl) stEl.textContent = `Cache Local • Dia 07h: ${diaOp} (${motivo})`;
     }
   }
 
+  window.odForceSyncFeed = () => { const el = document.getElementById("od-sync-txt"); if (el) el.textContent = "Sincronizando..."; syncFeed(); };
   showScreen(0);
   startLoop30();
   syncFeed();
