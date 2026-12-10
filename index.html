@@ -2865,14 +2865,15 @@ if ('serviceWorker' in navigator) {
     }
 
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const toId = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+    const toId = ctrl ? setTimeout(() => ctrl.abort(), 26000) : null;
 
     try {
       let fresh = null;
       try {
         fresh = await fetchViaAppsScript(ctrl);
       } catch (_) {
-        fresh = await fetchJsonp(FEED_URL, 10000);
+        if (toId) clearTimeout(toId);
+        fresh = await fetchJsonp(FEED_URL, 25000);
       }
       if (toId) clearTimeout(toId);
       if (!fresh || typeof fresh !== "object") throw new Error("Payload inválido");
