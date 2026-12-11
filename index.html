@@ -2394,7 +2394,7 @@ if ('serviceWorker' in navigator) {
     const artUlt = toNum(f.mosto_alimentacao_art_ultimo) ?? toNum(maArt.ultimo_lab) ?? toNum(maArt.boletim_dia);
     const artMed = toNum(f.mosto_alimentacao_art_media_dia) ?? toNum(maArt.media_dia_07h);
     const acMostoAlimUlt = toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia);
-    const acMostoAlimMed = toNum(maAc.media_dia_07h) ?? acMostoAlimUlt;
+    const acMostoAlimMed = toNum(maAc.media_dia_07h);
 
     const mfFerm = m("mosto_fermentado_pct_fermento_pct");
     const mfAc = m("mosto_fermentado_acidez_sulfurica_g_l");
@@ -2406,7 +2406,7 @@ if ('serviceWorker' in navigator) {
     const mfGlUlt = toNum(f.mosto_fermentado_gl_ultimo) ?? toNum(mfGl.ultimo_lab) ?? toNum(mfGl.boletim_dia);
     const mfGlMed = toNum(f.mosto_fermentado_gl_media_dia) ?? toNum(mfGl.media_dia_07h);
     const acMostoFermUlt = toNum(mfAc.ultimo_lab) ?? toNum(mfAc.boletim_dia);
-    const acMostoFermMed = toNum(mfAc.media_dia_07h) ?? acMostoFermUlt;
+    const acMostoFermMed = toNum(mfAc.media_dia_07h);
 
     const deltaAcUlt =
       acMostoFermUlt !== null && acMostoAlimUlt !== null ? acMostoFermUlt - acMostoAlimUlt : null;
@@ -2428,7 +2428,7 @@ if ('serviceWorker' in navigator) {
     const lpGl = m("leite_puro_ogl_gl");
     const lpViabRow = m("leite_puro_viabilidade_celular_pct");
     const lpViabUlt = toNum(f.leite_puro_viabilidade_ultimo) ?? toNum(lpViabRow.ultimo_lab) ?? toNum(lpViabRow.boletim_dia);
-    const lpViabMed = toNum(f.leite_puro_viabilidade_media_dia) ?? toNum(lpViabRow.media_dia_07h) ?? lpViabUlt;
+    const lpViabMed = toNum(f.leite_puro_viabilidade_media_dia) ?? toNum(lpViabRow.media_dia_07h);
 
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
@@ -2436,7 +2436,7 @@ if ('serviceWorker' in navigator) {
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
     const ltViabUlt = toNum(f.leite_tratado_viabilidade_ultimo) ?? toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
-    const ltViabMed = toNum(f.leite_tratado_viabilidade_media_dia) ?? toNum(ltViab.media_dia_07h) ?? ltViabUlt;
+    const ltViabMed = toNum(f.leite_tratado_viabilidade_media_dia) ?? toNum(ltViab.media_dia_07h);
 
     const efCalcUlt = vinhoGlUlt !== null && artUlt !== null && artUlt > 0
       ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
@@ -2447,7 +2447,7 @@ if ('serviceWorker' in navigator) {
     const efRawUlt = toNum(f.eficiencia_estequiometrica_ultima);
     const efRawMed = toNum(f.eficiencia_estequiometrica_media_dia);
     const efUlt = (efRawUlt !== null && efRawUlt >= 20 && efRawUlt <= 130) ? efRawUlt : efCalcUlt;
-    const efMed = (efRawMed !== null && efRawMed >= 20 && efRawMed <= 130) ? efRawMed : (efCalcMed ?? efUlt);
+    const efMed = (efRawMed !== null && efRawMed >= 20 && efRawMed <= 130) ? efRawMed : efCalcMed;
 
     const efSt = classEficiencia(efMed ?? efUlt);
     const deltaSt = classDeltaAcidez(deltaAcMed ?? deltaAcUlt);
