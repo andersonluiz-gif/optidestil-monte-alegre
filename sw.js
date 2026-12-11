@@ -1,10 +1,11 @@
-const CACHE_NAME = 'optidestil-monte-alegre-pwa-v43';
+const CACHE_NAME = 'optidestil-monte-alegre-pwa-v44';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './sw.js'
 ];
 
 self.addEventListener('install', (event) => {
