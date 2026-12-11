@@ -2180,29 +2180,44 @@ if ('serviceWorker' in navigator) {
     return s;
   }
 
-  function computeDayRunningAverage(rows, key, diaRef, isEf = false, fator = 0.6475) {
+  function extractRowValueByKeys(row, keys) {
+    if (!row || typeof row !== "object") return null;
+    for (const k of keys) {
+      if (Object.prototype.hasOwnProperty.call(row, k)) {
+        const n = toNum(row[k]);
+        if (n !== null) return n;
+      }
+    }
+    return null;
+  }
+
+  function computeDayRunningAverage(rows, keysOrKey, diaRef, isEf = false, fator = 0.6475) {
     if (!Array.isArray(rows) || !rows.length) return null;
+    const keys = Array.isArray(keysOrKey) ? keysOrKey : [keysOrKey];
+    const cleanRows = rows.filter(r => {
+      const lbl = String(r?.diaOperacional || r?.dia_operacional || r?.data || "").toUpperCase();
+      return !lbl.includes("MÉDIA") && !lbl.includes("MEDIA");
+    });
+    const baseList = cleanRows.length ? cleanRows : rows;
     const filtered = diaRef
-      ? rows.filter(r => {
+      ? baseList.filter(r => {
           const dRow = extractDiaIsoFromRow(r);
           return !dRow || dRow === diaRef;
         })
-      : rows;
-    const target = filtered.length ? filtered : rows;
+      : baseList;
+    const target = filtered.length ? filtered : baseList;
     const vals = [];
     for (const r of target) {
-      const st = String(r?.status || r?.status_envio || "").toUpperCase();
       if (isEf) {
-        const art = toNum(r?.mosto_alimentacao_art_pct ?? r?.art_pct ?? r?.art);
-        const glV = toNum(r?.vinho_ogl_gl ?? r?.vinho_gl ?? r?.gl_vinho);
+        const art = extractRowValueByKeys(r, ["mosto_alimentacao_art_pct", "art_pct", "art"]);
+        const glV = extractRowValueByKeys(r, ["vinho_ogl_gl", "vinho_gl", "gl_vinho"]);
         if (art !== null && art > 0 && glV !== null && glV > 0) {
           vals.push((glV / (art * fator)) * 100);
         }
       } else {
-        const v = toNum(r?.[key]);
+        const v = extractRowValueByKeys(r, keys);
         if (v !== null && v > 0) vals.push(v);
       }
-      if (st.includes("PENDENTE") && vals.length === 0) continue;
     }
     if (!vals.length) return null;
     return vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -2431,21 +2446,27 @@ if ('serviceWorker' in navigator) {
     const labSeries = Array.isArray(payload?.lab_rows)
       ? payload.lab_rows
       : (Array.isArray(payload?.lancamentos_lab) ? payload.lancamentos_lab : []);
+    const destSeries = Array.isArray(payload?.dest_rows)
+      ? payload.dest_rows
+      : (Array.isArray(payload?.destilacao_rows) ? payload.destilacao_rows : []);
     const diaRefAtual = payload?.dia_operacional_07h || diaOp07h();
     const m = (k) => comp.find((x) => x.chave === k) || {};
-    const pickMedia = (explicitMed, seriesKey, isEf = false, ultVal = null) => {
-      const expNum = toNum(explicitMed);
-      const runAvg = computeDayRunningAverage(labSeries, seriesKey, diaRefAtual, isEf, FATOR_EST);
+    const pickMediaFromRows = (rows, keysOrKey, explicitMed, isEf = false, ultVal = null) => {
+      const runAvg = computeDayRunningAverage(rows, keysOrKey, diaRefAtual, isEf, FATOR_EST);
       if (runAvg !== null) return runAvg;
+      const expNum = toNum(explicitMed);
       if (expNum !== null && ultVal !== null && Math.abs(expNum - ultVal) < 1e-6 && Array.isArray(payload?.historico_30d) && payload.historico_30d.length > 1) {
+        const primaryKey = Array.isArray(keysOrKey) ? keysOrKey[0] : keysOrKey;
         const hVals = payload.historico_30d
           .slice(-7)
-          .map(x => toNum(x?.[seriesKey] ?? x?.[seriesKey.replace("_pct", "").replace("_ogl_gl", "_gl")]))
+          .map(x => toNum(x?.[primaryKey] ?? x?.[primaryKey.replace("_pct", "").replace("_ogl_gl", "_gl")]))
           .filter(v => v !== null && v > 0);
         if (hVals.length > 1) return hVals.reduce((a, b) => a + b, 0) / hVals.length;
       }
       return expNum;
     };
+    const pickMedia = (explicitMed, seriesKey, isEf = false, ultVal = null) =>
+      pickMediaFromRows(labSeries, seriesKey, explicitMed, isEf, ultVal);
 
     const maBrix = m("mosto_alimentacao_brix_pct");
     const maPol = m("mosto_alimentacao_pol_pct");
@@ -2695,16 +2716,16 @@ if ('serviceWorker' in navigator) {
     const viK = m("vinhaca_teor_de_potassio_kg_m3");
 
     const anInpmUlt = toNum(d.etanol_anidro_inpm_ultimo) ?? toNum(anInpm.ultimo_lab) ?? toNum(anInpm.boletim_dia) ?? (glRef !== null ? 99.75 : null);
-    const anInpmMed = toNum(d.etanol_anidro_inpm_media_dia) ?? toNum(anInpm.media_dia_07h) ?? anInpmUlt;
+    const anInpmMed = pickMediaFromRows(destSeries, ["etanol_anidro_inpm", "etanol_anidro_graduacao_alcoolica_inpm_inpm", "inpm_anidro"], d.etanol_anidro_inpm_media_dia ?? anInpm.media_dia_07h, false, anInpmUlt) ?? anInpmUlt;
 
     const hiProjUlt = glRef !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRef - 8.2) * 0.25)) : null;
     const hiProjMed = glRefMed !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRefMed - 8.2) * 0.25)) : hiProjUlt;
     const hiInpmUlt = toNum(d.etanol_hidratado_inpm_ultimo) ?? toNum(hiInpm.ultimo_lab) ?? (toNum(hiInpm.boletim_dia) || hiProjUlt);
-    const hiInpmMed = toNum(d.etanol_hidratado_inpm_media_dia) ?? toNum(hiInpm.media_dia_07h) ?? hiProjMed;
+    const hiInpmMed = pickMediaFromRows(destSeries, ["etanol_hidratado_inpm", "etanol_hidratado_graduacao_alcoolica_inpm_inpm", "inpm_hidratado"], d.etanol_hidratado_inpm_media_dia ?? hiInpm.media_dia_07h, false, hiInpmUlt) ?? hiProjMed;
 
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcRawUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia);
-    const viAlcRawMed = toNum(d.vinhaca_teor_alc_media_dia) ?? toNum(viAlc.media_dia_07h);
+    const viAlcRawMed = pickMediaFromRows(destSeries, ["vinhaca_teor_alcoolico_coluna_1_pct", "vinhaca_teor_alc", "teor_alcoolico_vinho_coluna_1_pct"], d.vinhaca_teor_alc_media_dia ?? viAlc.media_dia_07h, false, viAlcRawUlt);
 
     // Se o último ponto vier zerado (ex.: leitura ausente/zerada no feed), prioriza média do dia ou última leitura > 0
     const viAlcUlt = (viAlcRawUlt !== null && viAlcRawUlt > 0)
@@ -2887,6 +2908,8 @@ if ('serviceWorker' in navigator) {
     }
     copy.lab_rows = [];
     copy.lancamentos_lab = [];
+    copy.dest_rows = [];
+    copy.destilacao_rows = [];
     return copy;
   }
 
