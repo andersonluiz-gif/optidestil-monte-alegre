@@ -2164,7 +2164,10 @@ if ('serviceWorker' in navigator) {
 
   function toNum(v) {
     if (v === null || v === undefined || v === "") return null;
-    const n = Number(String(v).replace(",", "."));
+    if (typeof v === "boolean") return null;
+    const s = String(v).trim();
+    if (!s || s === "-" || s === "--" || /^#/.test(s)) return null;
+    const n = Number(s.replace("%", "").replace(",", ".").trim());
     return Number.isFinite(n) ? n : null;
   }
 
@@ -2423,26 +2426,28 @@ if ('serviceWorker' in navigator) {
     const lpPh = m("leite_puro_ph_mg_kg");
     const lpBrix = m("leite_puro_brix_pct");
     const lpGl = m("leite_puro_ogl_gl");
-    const lpViabUlt = toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia);
+    const lpViabRow = m("leite_puro_viabilidade_celular_pct");
+    const lpViabUlt = toNum(f.leite_puro_viabilidade_ultimo) ?? toNum(lpViabRow.ultimo_lab) ?? toNum(lpViabRow.boletim_dia);
+    const lpViabMed = toNum(f.leite_puro_viabilidade_media_dia) ?? toNum(lpViabRow.media_dia_07h) ?? lpViabUlt;
 
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
     const ltViab = m("leite_tratado_viabilidade_celular_pct");
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
-    const ltViabUlt = toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
-    const ltViabMed = toNum(ltViab.media_dia_07h) ?? ltViabUlt;
+    const ltViabUlt = toNum(f.leite_tratado_viabilidade_ultimo) ?? toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
+    const ltViabMed = toNum(f.leite_tratado_viabilidade_media_dia) ?? toNum(ltViab.media_dia_07h) ?? ltViabUlt;
 
-    const efUlt =
-      toNum(f.eficiencia_estequiometrica_ultima) ??
-      (vinhoGlUlt !== null && artUlt !== null && artUlt > 0
-        ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
-        : null);
-    const efMed =
-      toNum(f.eficiencia_estequiometrica_media_dia) ??
-      (vinhoGlMed !== null && artMed !== null && artMed > 0
-        ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
-        : null);
+    const efCalcUlt = vinhoGlUlt !== null && artUlt !== null && artUlt > 0
+      ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
+      : null;
+    const efCalcMed = vinhoGlMed !== null && artMed !== null && artMed > 0
+      ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
+      : null;
+    const efRawUlt = toNum(f.eficiencia_estequiometrica_ultima);
+    const efRawMed = toNum(f.eficiencia_estequiometrica_media_dia);
+    const efUlt = (efRawUlt !== null && efRawUlt >= 20 && efRawUlt <= 130) ? efRawUlt : efCalcUlt;
+    const efMed = (efRawMed !== null && efRawMed >= 20 && efRawMed <= 130) ? efRawMed : (efCalcMed ?? efUlt);
 
     const efSt = classEficiencia(efMed ?? efUlt);
     const deltaSt = classDeltaAcidez(deltaAcMed ?? deltaAcUlt);
@@ -2540,18 +2545,18 @@ if ('serviceWorker' in navigator) {
         title: "Leite Puro",
         badge: "7 Dias",
         rows: [
-          { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
+          { k: "% Fermento", v: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
           { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
           { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab))} / ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}°GL` },
-          { k: "Média Viab. Dia", v: `${fmt(toNum(lpFerm.media_dia_07h) ?? lpViabUlt)} %` },
+          { k: "Viab. Últ. / Méd.", v: `${fmt(lpViabUlt)}% / ${fmt(lpViabMed)}%` },
         ],
         series7d: s7ViabPuro,
         sparkLabel: "Viabilidade — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        ultLabel: "Último % Ferm.",
+        ultLabel: "Última Viab.",
         ultVal: `${fmt(lpViabUlt)} %`,
-        medLabel: "Média Dia (07h00)",
-        medVal: `${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))} °GL`,
+        medLabel: "Média Viab. (07h00)",
+        medVal: `${fmt(lpViabMed)} %`,
       }),
       cardHTML({
         title: "Leite Tratado",
