@@ -2075,8 +2075,8 @@ if ('serviceWorker' in navigator) {
   const SPREADSHEET_ID = "1l4kIwSklesicymXiZgJqbg4QvfxsG3KcqZAsITs70A8";
   const FEED_URL =
     "https://script.google.com/macros/s/AKfycbyOLIsnYHFSEH1wnDQ_UBYMNOa0_sgjPMIEw9CaXMYYxjSIsfosMtiNWrWkNHfRNj8/exec";
-  const CACHE_KEY = "optidestil_tv40_7d_v11";
-  const LAST_VALID_KEY = "optidestil_last_valid_metrics_v3";
+  const CACHE_KEY = "optidestil_tv40_7d_v10";
+  const LAST_VALID_KEY = "optidestil_last_valid_metrics_v2";
   const FATOR_EST = 0.6475;
   const LIMITE_DELTA_ACIDEZ = 1.0;
   const LIMITE_ACIDEZ_MOSTO_ALIM = 1.3;
@@ -2162,73 +2162,9 @@ if ('serviceWorker' in navigator) {
     return `${y}-${m}-${day}`;
   }
 
-  function extractDiaIsoFromRow(row) {
-    const raw = row?.dia_operacional || row?.diaOperacional || row?.data_ref || row?.data || "";
-    if (!raw) return "";
-    const s = String(raw).trim();
-    const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
-    const mBr = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-    if (mBr) return `${mBr[3]}-${mBr[2]}-${mBr[1]}`;
-    const dt = new Date(s);
-    if (!isNaN(dt.getTime())) {
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, "0");
-      const day = String(dt.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-    return s;
-  }
-
-  function extractRowValueByKeys(row, keys) {
-    if (!row || typeof row !== "object") return null;
-    for (const k of keys) {
-      if (Object.prototype.hasOwnProperty.call(row, k)) {
-        const n = toNum(row[k]);
-        if (n !== null) return n;
-      }
-    }
-    return null;
-  }
-
-  function computeDayRunningAverage(rows, keysOrKey, diaRef, isEf = false, fator = 0.6475) {
-    if (!Array.isArray(rows) || !rows.length) return null;
-    const keys = Array.isArray(keysOrKey) ? keysOrKey : [keysOrKey];
-    const cleanRows = rows.filter(r => {
-      const lbl = String(r?.diaOperacional || r?.dia_operacional || r?.data || "").toUpperCase();
-      return !lbl.includes("MÉDIA") && !lbl.includes("MEDIA");
-    });
-    const baseList = cleanRows.length ? cleanRows : rows;
-    const filtered = diaRef
-      ? baseList.filter(r => {
-          const dRow = extractDiaIsoFromRow(r);
-          return !dRow || dRow === diaRef;
-        })
-      : baseList;
-    const target = filtered.length ? filtered : baseList;
-    const vals = [];
-    for (const r of target) {
-      if (isEf) {
-        const art = extractRowValueByKeys(r, ["mosto_alimentacao_art_pct", "art_pct", "art"]);
-        const glV = extractRowValueByKeys(r, ["vinho_ogl_gl", "vinho_gl", "gl_vinho"]);
-        if (art !== null && art > 0 && glV !== null && glV > 0) {
-          vals.push((glV / (art * fator)) * 100);
-        }
-      } else {
-        const v = extractRowValueByKeys(r, keys);
-        if (v !== null && v > 0) vals.push(v);
-      }
-    }
-    if (!vals.length) return null;
-    return vals.reduce((a, b) => a + b, 0) / vals.length;
-  }
-
   function toNum(v) {
     if (v === null || v === undefined || v === "") return null;
-    if (typeof v === "boolean") return null;
-    const s = String(v).trim();
-    if (!s || s === "-" || s === "--" || /^#/.test(s)) return null;
-    const n = Number(s.replace("%", "").replace(",", ".").trim());
+    const n = Number(String(v).replace(",", "."));
     return Number.isFinite(n) ? n : null;
   }
 
@@ -2443,30 +2379,7 @@ if ('serviceWorker' in navigator) {
     const comp = Array.isArray(payload?.comparativo) ? payload.comparativo : [];
     const f = payload?.fermentacao || {};
     const d = payload?.destilacao || {};
-    const labSeries = Array.isArray(payload?.lab_rows)
-      ? payload.lab_rows
-      : (Array.isArray(payload?.lancamentos_lab) ? payload.lancamentos_lab : []);
-    const destSeries = Array.isArray(payload?.dest_rows)
-      ? payload.dest_rows
-      : (Array.isArray(payload?.destilacao_rows) ? payload.destilacao_rows : []);
-    const diaRefAtual = payload?.dia_operacional_07h || diaOp07h();
     const m = (k) => comp.find((x) => x.chave === k) || {};
-    const pickMediaFromRows = (rows, keysOrKey, explicitMed, isEf = false, ultVal = null) => {
-      const runAvg = computeDayRunningAverage(rows, keysOrKey, diaRefAtual, isEf, FATOR_EST);
-      if (runAvg !== null) return runAvg;
-      const expNum = toNum(explicitMed);
-      if (expNum !== null && ultVal !== null && Math.abs(expNum - ultVal) < 1e-6 && Array.isArray(payload?.historico_30d) && payload.historico_30d.length > 1) {
-        const primaryKey = Array.isArray(keysOrKey) ? keysOrKey[0] : keysOrKey;
-        const hVals = payload.historico_30d
-          .slice(-7)
-          .map(x => toNum(x?.[primaryKey] ?? x?.[primaryKey.replace("_pct", "").replace("_ogl_gl", "_gl")]))
-          .filter(v => v !== null && v > 0);
-        if (hVals.length > 1) return hVals.reduce((a, b) => a + b, 0) / hVals.length;
-      }
-      return expNum;
-    };
-    const pickMedia = (explicitMed, seriesKey, isEf = false, ultVal = null) =>
-      pickMediaFromRows(labSeries, seriesKey, explicitMed, isEf, ultVal);
 
     const maBrix = m("mosto_alimentacao_brix_pct");
     const maPol = m("mosto_alimentacao_pol_pct");
@@ -2476,9 +2389,9 @@ if ('serviceWorker' in navigator) {
     const maAr = m("mosto_alimentacao_ar_pct");
 
     const artUlt = toNum(f.mosto_alimentacao_art_ultimo) ?? toNum(maArt.ultimo_lab) ?? toNum(maArt.boletim_dia);
-    const artMed = pickMedia(f.mosto_alimentacao_art_media_dia ?? maArt.media_dia_07h, "mosto_alimentacao_art_pct", false, artUlt);
+    const artMed = toNum(f.mosto_alimentacao_art_media_dia) ?? toNum(maArt.media_dia_07h);
     const acMostoAlimUlt = toNum(maAc.ultimo_lab) ?? toNum(maAc.boletim_dia);
-    const acMostoAlimMed = toNum(maAc.media_dia_07h);
+    const acMostoAlimMed = toNum(maAc.media_dia_07h) ?? acMostoAlimUlt;
 
     const mfFerm = m("mosto_fermentado_pct_fermento_pct");
     const mfAc = m("mosto_fermentado_acidez_sulfurica_g_l");
@@ -2488,9 +2401,9 @@ if ('serviceWorker' in navigator) {
     const mfArtRes = m("mosto_fermentado_art_residual_pct");
 
     const mfGlUlt = toNum(f.mosto_fermentado_gl_ultimo) ?? toNum(mfGl.ultimo_lab) ?? toNum(mfGl.boletim_dia);
-    const mfGlMed = pickMedia(f.mosto_fermentado_gl_media_dia ?? mfGl.media_dia_07h, "mosto_fermentado_ogl_pct", false, mfGlUlt);
+    const mfGlMed = toNum(f.mosto_fermentado_gl_media_dia) ?? toNum(mfGl.media_dia_07h);
     const acMostoFermUlt = toNum(mfAc.ultimo_lab) ?? toNum(mfAc.boletim_dia);
-    const acMostoFermMed = toNum(mfAc.media_dia_07h);
+    const acMostoFermMed = toNum(mfAc.media_dia_07h) ?? acMostoFermUlt;
 
     const deltaAcUlt =
       acMostoFermUlt !== null && acMostoAlimUlt !== null ? acMostoFermUlt - acMostoAlimUlt : null;
@@ -2502,7 +2415,7 @@ if ('serviceWorker' in navigator) {
     const vAc = m("vinho_acidez_sulfurica_g_l");
 
     const vinhoGlUlt = toNum(f.vinho_gl_ultimo) ?? toNum(vGl.ultimo_lab) ?? toNum(vGl.boletim_dia);
-    const vinhoGlMed = pickMedia(f.vinho_gl_media_dia ?? vGl.media_dia_07h, "vinho_ogl_gl", false, vinhoGlUlt);
+    const vinhoGlMed = toNum(f.vinho_gl_media_dia) ?? toNum(vGl.media_dia_07h);
     const glRef = vinhoGlUlt ?? mfGlUlt;
     const glRefMed = vinhoGlMed ?? mfGlMed;
 
@@ -2511,27 +2424,28 @@ if ('serviceWorker' in navigator) {
     const lpBrix = m("leite_puro_brix_pct");
     const lpGl = m("leite_puro_ogl_gl");
     const lpViabRow = m("leite_puro_viabilidade_celular_pct");
+    const lpFermUlt = toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia);
     const lpViabUlt = toNum(f.leite_puro_viabilidade_ultimo) ?? toNum(lpViabRow.ultimo_lab) ?? toNum(lpViabRow.boletim_dia);
-    const lpViabMed = pickMedia(f.leite_puro_viabilidade_media_dia ?? lpViabRow.media_dia_07h, "leite_puro_viabilidade_celular_pct");
+    const lpViabMed = toNum(f.leite_puro_viabilidade_media_dia) ?? toNum(lpViabRow.media_dia_07h) ?? lpViabUlt;
 
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
     const ltViab = m("leite_tratado_viabilidade_celular_pct");
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
-    const ltViabUlt = toNum(f.leite_tratado_viabilidade_ultimo) ?? toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
-    const ltViabMed = pickMedia(f.leite_tratado_viabilidade_media_dia ?? ltViab.media_dia_07h, "leite_tratado_viabilidade_celular_pct");
+    const ltViabUlt = toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
+    const ltViabMed = toNum(ltViab.media_dia_07h) ?? ltViabUlt;
 
-    const efCalcUlt = vinhoGlUlt !== null && artUlt !== null && artUlt > 0
-      ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
-      : null;
-    const efCalcMed = vinhoGlMed !== null && artMed !== null && artMed > 0
-      ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
-      : null;
-    const efRawUlt = toNum(f.eficiencia_estequiometrica_ultima);
-    const efRawMed = toNum(f.eficiencia_estequiometrica_media_dia);
-    const efUlt = (efRawUlt !== null && efRawUlt >= 20 && efRawUlt <= 130) ? efRawUlt : efCalcUlt;
-    const efMed = pickMedia((efRawMed !== null && efRawMed >= 20 && efRawMed <= 130) ? efRawMed : efCalcMed, "eficiencia_estequiometrica_pct", true);
+    const efUlt =
+      toNum(f.eficiencia_estequiometrica_ultima) ??
+      (vinhoGlUlt !== null && artUlt !== null && artUlt > 0
+        ? (vinhoGlUlt / (artUlt * FATOR_EST)) * 100
+        : null);
+    const efMed =
+      toNum(f.eficiencia_estequiometrica_media_dia) ??
+      (vinhoGlMed !== null && artMed !== null && artMed > 0
+        ? (vinhoGlMed / (artMed * FATOR_EST)) * 100
+        : null);
 
     const efSt = classEficiencia(efMed ?? efUlt);
     const deltaSt = classDeltaAcidez(deltaAcMed ?? deltaAcUlt);
@@ -2629,7 +2543,7 @@ if ('serviceWorker' in navigator) {
         title: "Leite Puro",
         badge: "7 Dias",
         rows: [
-          { k: "% Fermento", v: `${fmt(toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia))} %` },
+          { k: "% Fermento", v: `${fmt(lpFermUlt)} %` },
           { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
           { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab))} / ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}°GL` },
           { k: "Viab. Últ. / Méd.", v: `${fmt(lpViabUlt)}% / ${fmt(lpViabMed)}%` },
@@ -2716,16 +2630,16 @@ if ('serviceWorker' in navigator) {
     const viK = m("vinhaca_teor_de_potassio_kg_m3");
 
     const anInpmUlt = toNum(d.etanol_anidro_inpm_ultimo) ?? toNum(anInpm.ultimo_lab) ?? toNum(anInpm.boletim_dia) ?? (glRef !== null ? 99.75 : null);
-    const anInpmMed = pickMediaFromRows(destSeries, ["etanol_anidro_inpm", "etanol_anidro_graduacao_alcoolica_inpm_inpm", "inpm_anidro"], d.etanol_anidro_inpm_media_dia ?? anInpm.media_dia_07h, false, anInpmUlt) ?? anInpmUlt;
+    const anInpmMed = toNum(d.etanol_anidro_inpm_media_dia) ?? toNum(anInpm.media_dia_07h) ?? anInpmUlt;
 
     const hiProjUlt = glRef !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRef - 8.2) * 0.25)) : null;
     const hiProjMed = glRefMed !== null ? Math.min(96.5, Math.max(91.5, 93.8 + (glRefMed - 8.2) * 0.25)) : hiProjUlt;
     const hiInpmUlt = toNum(d.etanol_hidratado_inpm_ultimo) ?? toNum(hiInpm.ultimo_lab) ?? (toNum(hiInpm.boletim_dia) || hiProjUlt);
-    const hiInpmMed = pickMediaFromRows(destSeries, ["etanol_hidratado_inpm", "etanol_hidratado_graduacao_alcoolica_inpm_inpm", "inpm_hidratado"], d.etanol_hidratado_inpm_media_dia ?? hiInpm.media_dia_07h, false, hiInpmUlt) ?? hiProjMed;
+    const hiInpmMed = toNum(d.etanol_hidratado_inpm_media_dia) ?? toNum(hiInpm.media_dia_07h) ?? hiProjMed;
 
     const viAlcProj = glRef !== null ? Math.max(0.01, Math.min(0.08, 0.02 + Math.max(0, glRef - 8.0) * 0.005)) : null;
     const viAlcRawUlt = toNum(d.vinhaca_teor_alc_ultimo) ?? toNum(viAlc.ultimo_lab) ?? toNum(viAlc.boletim_dia);
-    const viAlcRawMed = pickMediaFromRows(destSeries, ["vinhaca_teor_alcoolico_coluna_1_pct", "vinhaca_teor_alc", "teor_alcoolico_vinho_coluna_1_pct"], d.vinhaca_teor_alc_media_dia ?? viAlc.media_dia_07h, false, viAlcRawUlt);
+    const viAlcRawMed = toNum(d.vinhaca_teor_alc_media_dia) ?? toNum(viAlc.media_dia_07h);
 
     // Se o último ponto vier zerado (ex.: leitura ausente/zerada no feed), prioriza média do dia ou última leitura > 0
     const viAlcUlt = (viAlcRawUlt !== null && viAlcRawUlt > 0)
@@ -2906,10 +2820,6 @@ if ('serviceWorker' in navigator) {
         r.media_dia_07h = null;
       });
     }
-    copy.lab_rows = [];
-    copy.lancamentos_lab = [];
-    copy.dest_rows = [];
-    copy.destilacao_rows = [];
     return copy;
   }
 
@@ -2993,7 +2903,7 @@ if ('serviceWorker' in navigator) {
         })
       );
 
-      try { renderAll(fresh); } catch (e) { console.error('renderAll error:', e); showScreen(0); }
+      renderAll(fresh);
       const hr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       if (stEl) stEl.textContent = `Online • Dia 07h: ${diaOp} • ${hr}`;
     } catch (err) {
