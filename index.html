@@ -2423,23 +2423,15 @@ if ('serviceWorker' in navigator) {
     const lpPh = m("leite_puro_ph_mg_kg");
     const lpBrix = m("leite_puro_brix_pct");
     const lpGl = m("leite_puro_ogl_gl");
-    const lpViab = m("leite_puro_viabilidade_celular_pct");
-    const lpFermUlt = toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia);
-    const lpGlUlt = toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab) ?? toNum(lpGl.boletim_dia);
-    const lpGlMed = toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h) ?? lpGlUlt;
-    const lpViabUlt = toNum(f.leite_puro_viabilidade_ultimo) ?? toNum(lpViab.ultimo_lab) ?? toNum(lpViab.boletim_dia);
-    const lpViabMed = toNum(f.leite_puro_viabilidade_media_dia) ?? toNum(lpViab.media_dia_07h) ?? lpViabUlt;
+    const lpViabUlt = toNum(lpFerm.ultimo_lab) ?? toNum(lpFerm.boletim_dia);
 
     const ltFerm = m("leite_tratado_pct_fermento_pct");
     const ltPh = m("leite_tratado_ph_mg_kg");
     const ltViab = m("leite_tratado_viabilidade_celular_pct");
     const ltBrix = m("leite_tratado_brix_pct");
     const ltGl = m("leite_tratado_ogl_gl");
-    const ltFermUlt = toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia);
-    const ltGlUlt = toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab) ?? toNum(ltGl.boletim_dia);
-    const ltGlMed = toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h) ?? ltGlUlt;
-    const ltViabUlt = toNum(f.leite_tratado_viabilidade_ultimo) ?? toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
-    const ltViabMed = toNum(f.leite_tratado_viabilidade_media_dia) ?? toNum(ltViab.media_dia_07h) ?? ltViabUlt;
+    const ltViabUlt = toNum(ltViab.ultimo_lab) ?? toNum(ltViab.boletim_dia);
+    const ltViabMed = toNum(ltViab.media_dia_07h) ?? ltViabUlt;
 
     const efUlt =
       toNum(f.eficiencia_estequiometrica_ultima) ??
@@ -2479,8 +2471,8 @@ if ('serviceWorker' in navigator) {
     const s7Ef = hist7.length ? hist7.map((x) => x.eficiencia) : [efMed ?? 85.48, efUlt ?? 86.60];
 
     const s7ViabPuro = hist7.length
-      ? hist7.map((x) => x.viabilidade_leite_puro ?? lpViabMed ?? lpViabUlt ?? 81.5)
-      : [lpViabMed ?? 81.2, lpViabUlt ?? 81.8];
+      ? hist7.map((x) => x.viabilidade_leite_puro ?? lpViabUlt ?? 81.5)
+      : [lpViabUlt ?? 81.2, lpViabUlt ?? 81.8];
     const s7ViabTrat = hist7.length
       ? hist7.map((x) => x.viabilidade_leite_tratado ?? ltViabUlt ?? 80.9)
       : [ltViabMed ?? 80.6, ltViabUlt ?? 81.1];
@@ -2548,34 +2540,34 @@ if ('serviceWorker' in navigator) {
         title: "Leite Puro",
         badge: "7 Dias",
         rows: [
-          { k: "% Fermento", v: `${fmt(lpFermUlt)} %` },
+          { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
           { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
-          { k: "°GL Últ. / Méd.", v: `${fmt(lpGlUlt)} / ${fmt(lpGlMed)} °GL` },
-          { k: "Viab. Últ. / Méd.", v: `${fmt(lpViabUlt)}% / ${fmt(lpViabMed)}%` },
+          { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab))} / ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}°GL` },
+          { k: "Média Viab. Dia", v: `${fmt(toNum(lpFerm.media_dia_07h) ?? lpViabUlt)} %` },
         ],
         series7d: s7ViabPuro,
         sparkLabel: "Viabilidade — Últimos 7 Dias",
         strokeColor: "#38bdf8",
-        ultLabel: "Última Viab.",
+        ultLabel: "Último % Ferm.",
         ultVal: `${fmt(lpViabUlt)} %`,
-        medLabel: "Média Viab. (07h00)",
-        medVal: `${fmt(lpViabMed)} %`,
+        medLabel: "Média Dia (07h00)",
+        medVal: `${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))} °GL`,
       }),
       cardHTML({
         title: "Leite Tratado",
         badge: "7 Dias",
         rows: [
-          { k: "% Fermento", v: `${fmt(ltFermUlt)} %` },
-          { k: "pH / Brix", v: `${fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia))} / ${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}%` },
-          { k: "°GL Últ. / Méd.", v: `${fmt(ltGlUlt)} / ${fmt(ltGlMed)} °GL` },
+          { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
           { k: "Viab. Últ. / Méd.", v: `${fmt(ltViabUlt)}% / ${fmt(ltViabMed)}%` },
+          { k: "pH / Brix", v: `${fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia))} / ${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}%` },
+          { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab))} / ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}°GL` },
         ],
         series7d: s7ViabTrat,
         sparkLabel: "Viabilidade — Últimos 7 Dias",
         strokeColor: "#38bdf8",
         ultLabel: "Última Viab.",
         ultVal: `${fmt(ltViabUlt)} %`,
-        medLabel: "Média Viab. (07h00)",
+        medLabel: "Média Dia (07h00)",
         medVal: `${fmt(ltViabMed)} %`,
       }),
     ].join("");
