@@ -2458,7 +2458,7 @@ if ('serviceWorker' in navigator) {
     document.getElementById("od-ef-box").className = `od-tv40-banner ${bannerTone}`;
     document.getElementById("od-ef-msg").innerHTML =
       `<strong>Eficiência (${fmt(efMed ?? efUlt)}%) • Delta Acidez (${fmt(deltaAcMed ?? deltaAcUlt)} g/L, máx. 1,00) • Acidez Mosto Alim. (${fmt(acMostoAlimMed ?? acMostoAlimUlt)} g/L, máx. 1,30):</strong> ` +
-      `${deltaSt.cls ? "Delta > 1,00 g/L indica possível contaminação bacteriana ou perda de viabilidade. " : ""}` +
+      `${deltaSt.cls ? "Delta > 1,00 g/L indica possível contaminação bacteriana . " : ""}` +
       `${mostoAlimFlag ? "Acidez Mosto Alim. > 1,30 g/L indica excesso de ácido/mosto acidificado. " : ""}` +
       `Último resultado válido mantido no ciclo de 2h.`;
 
@@ -2506,7 +2506,7 @@ if ('serviceWorker' in navigator) {
           { k: "% Fermento", v: `${fmt(toNum(mfFerm.ultimo_lab) ?? toNum(mfFerm.boletim_dia))} %` },
           { k: "Acidez H2SO4", v: `${fmt(acMostoFermUlt)} g/L` },
           { k: "°GL / pH", v: `${fmt(mfGlUlt)} °GL / ${fmt(toNum(mfPh.ultimo_lab) ?? toNum(mfPh.boletim_dia))}` },
-          { k: "Viab. / ART Res.", v: `${fmt(toNum(mfViab.ultimo_lab) ?? toNum(mfViab.boletim_dia))}% / ${fmt(toNum(mfArtRes.ultimo_lab) ?? toNum(mfArtRes.boletim_dia))}%` },
+
         ],
         series7d: s7MfGl,
         sparkLabel: "°GL Mosto — Últimos 7 Dias",
@@ -2543,10 +2543,10 @@ if ('serviceWorker' in navigator) {
           { k: "% Fermento", v: `${fmt(lpViabUlt)} %` },
           { k: "pH / Brix", v: `${fmt(toNum(lpPh.ultimo_lab) ?? toNum(lpPh.boletim_dia))} / ${fmt(toNum(lpBrix.ultimo_lab) ?? toNum(lpBrix.boletim_dia))}%` },
           { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_puro_gl_ultimo) ?? toNum(lpGl.ultimo_lab))} / ${fmt(toNum(f.leite_puro_gl_media_dia) ?? toNum(lpGl.media_dia_07h))}°GL` },
-          { k: "Média Viab. Dia", v: `${fmt(toNum(lpFerm.media_dia_07h) ?? lpViabUlt)} %` },
+
         ],
         series7d: s7ViabPuro,
-        sparkLabel: "Viabilidade — Últimos 7 Dias",
+
         strokeColor: "#38bdf8",
         ultLabel: "Último % Ferm.",
         ultVal: `${fmt(lpViabUlt)} %`,
@@ -2558,17 +2558,17 @@ if ('serviceWorker' in navigator) {
         badge: "7 Dias",
         rows: [
           { k: "% Fermento", v: `${fmt(toNum(ltFerm.ultimo_lab) ?? toNum(ltFerm.boletim_dia))} %` },
-          { k: "Viab. Últ. / Méd.", v: `${fmt(ltViabUlt)}% / ${fmt(ltViabMed)}%` },
+
           { k: "pH / Brix", v: `${fmt(toNum(ltPh.ultimo_lab) ?? toNum(ltPh.boletim_dia))} / ${fmt(toNum(ltBrix.ultimo_lab) ?? toNum(ltBrix.boletim_dia))}%` },
           { k: "°GL Últ. / Méd.", v: `${fmt(toNum(f.leite_tratado_gl_ultimo) ?? toNum(ltGl.ultimo_lab))} / ${fmt(toNum(f.leite_tratado_gl_media_dia) ?? toNum(ltGl.media_dia_07h))}°GL` },
         ],
         series7d: s7ViabTrat,
-        sparkLabel: "Viabilidade — Últimos 7 Dias",
+
         strokeColor: "#38bdf8",
-        ultLabel: "Última Viab.",
-        ultVal: `${fmt(ltViabUlt)} %`,
+
+
         medLabel: "Média Dia (07h00)",
-        medVal: `${fmt(ltViabMed)} %`,
+
       }),
     ].join("");
 
